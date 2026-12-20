@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Community conduct and reporting guidance, README badges and screenshots of the
+  installer and both standalone panels. The Windows package includes the screenshots.
 - Turkish GitHub forms for bugs, feature requests, questions and documentation
   corrections, with links from the README and labels for each report type.
 - A project-specific pull request template, contribution guide and security reporting instructions.

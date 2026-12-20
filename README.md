@@ -1,7 +1,27 @@
-# Win11 Kit
+<h1 align="center">Win11 Kit</h1>
 
-Zayıf Windows 11 bilgisayarlar için tek tıkla çalışan kurulum, temizlik ve hızlandırma aracı.
-Açılan pencereden istediğini işaretleyip **Başlat**'a basıyorsun, gerisini o yapıyor.
+<p align="center">
+  Windows 11'de uygulama kur, gereksiz dosyaları temizle ve performans ayarlarını tek pencereden yönet.
+</p>
+
+<p align="center">
+  <a href="https://github.com/slymanmrcan/win-utility/releases/latest"><img alt="Son sürüm" src="https://img.shields.io/github/v/release/slymanmrcan/win-utility?label=S%C3%BCr%C3%BCm&amp;color=2876cc"></a>
+  <a href="https://github.com/slymanmrcan/win-utility/actions/workflows/windows.yml"><img alt="Windows derlemesi ve testleri" src="https://github.com/slymanmrcan/win-utility/actions/workflows/windows.yml/badge.svg?branch=main"></a>
+  <img alt="Windows 11 x64" src="https://img.shields.io/badge/Windows%2011-x64-0078D4">
+  <a href="LICENSE"><img alt="MIT lisansı" src="https://img.shields.io/github/license/slymanmrcan/win-utility?label=Lisans&amp;color=208570"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/slymanmrcan/win-utility/releases/latest"><strong>Windows için indir</strong></a>
+  · <a href="#kullanım">Kurulum</a>
+  · <a href="#masaüstü-panelleri">Paneller</a>
+  · <a href="#geri-alma">Geri alma</a>
+  · <a href="https://github.com/slymanmrcan/win-utility/issues/new/choose">Geri bildirim</a>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/installer.png" width="880" alt="Win11 Kit kurulum ekranında seçili uygulamalar, işlem kategorileri ve geri yükleme seçeneği">
+</p>
 
 ## İndir
 
@@ -41,15 +61,27 @@ Terminal bilgisi gerekmez, her şey pencereden yapılır.
 4. Aynı pencerede ilerleme çubuğu ve yapılanların listesi akar: yeşil = tamam, kırmızı = olmadı.
 5. Bitince **Yeniden başlat** düğmesine bas.
 
-Windows "bilinmeyen yayımcı" / SmartScreen uyarısı verirse: **Ek bilgi → Yine de çalıştır**.
-Arkada siyah bir pencere açık kalırsa kapatma; program onunla birlikte çalışıyor.
+Sürüm dosyaları dijital imzasızdır. Windows bir uyarı gösterirse indirme kaynağını ve
+ZIP'in SHA-256 değerini kontrol et. Kaynağından emin değilsen dosyayı çalıştırma.
+Arkada siyah bir pencere açık kalırsa kapatma. Program onunla birlikte çalışıyor.
 
-Yalnızca görünümü denemek için proje klasöründe PowerShell'i açıp
+Kaynak kodu indirdiysen yalnızca görünümü denemek için proje klasöründe PowerShell'i açıp
 `powershell.exe -NoProfile -STA -File .\tests\Test-InstallerUI.ps1 -Show` komutunu çalıştır.
 **Önizleme** başlıklı pencerede cihaz bilgileri örnektir. **Başlat** örnek günlük gösterir,
 **Geri dön** seçimlere döner. Kurulum, kaldırma ve yeniden başlatma işlemleri çalışmaz.
 
-## Dikey masaüstü paneli (isteğe bağlı)
+## Masaüstü panelleri
+
+İki panel de kurucudan bağımsız çalışır. Aşağıdaki görüntülerde örnek uygulamalar ve
+ekran değerleri kullanıldı.
+
+<p align="center">
+  <img src="docs/screenshots/desktop-panel.png" height="333" alt="Solda çalışan uygulamaları ve sistem kısayollarını gösteren dikey panel">
+  &nbsp;&nbsp;&nbsp;
+  <img src="docs/screenshots/monitor-panel.png" width="358" alt="Harici monitör ve dizüstü ekranı için ayrı parlaklık kaydırıcıları">
+</p>
+
+### Dikey masaüstü paneli (isteğe bağlı)
 
 Windows 11 x64'te `modules\desktop-ui\Preview.bat` dosyasına çift tıkla. Panel kurucudan
 bağımsız çalışır ve yönetici izni istemez. Açık uygulamalar solda görünür. Bir uygulamayı
@@ -60,7 +92,7 @@ panelle örtüşebilir. En alttaki **… → Exit panel** ile tüm panelleri kap
 geri alabilirsin. Panel Windows görev çubuğunun ayarlarını değiştirmez.
 [Panel ayarları ve testleri](modules/desktop-ui/README.md) modül kılavuzunda.
 
-## Monitör paneli (isteğe bağlı)
+### Monitör paneli (isteğe bağlı)
 
 `modules\monitor-panel\Open.bat` dosyasına çift tıkla. Panel dizüstü ekranını ve bağlı
 monitörleri otomatik bulur. Her karttaki kaydırıcı yalnızca o ekranın parlaklığını değiştirir.
@@ -134,6 +166,7 @@ Aynı konu yoksa uygun formu seç.
 Bu formlar herkese açık. Güvenlik açıkları için
 [güvenlik bildirimi yönergesini](https://github.com/slymanmrcan/win-utility/security/policy) izle.
 Kod veya belge göndermek için [katkı rehberine](https://github.com/slymanmrcan/win-utility/blob/main/CONTRIBUTING.md) bak.
+Tüm proje alanlarında [topluluk kuralları](https://github.com/slymanmrcan/win-utility/blob/main/CODE_OF_CONDUCT.md) geçerlidir.
 
 ## Geliştirme ve lisans
 

@@ -2,6 +2,7 @@
 
 Use the [issue forms](https://github.com/slymanmrcan/win-utility/issues/new/choose) for
 bugs, feature requests, questions and documentation fixes. Turkish and English are welcome.
+Follow the [code of conduct](CODE_OF_CONDUCT.md) when participating in the project.
 Search [existing issues](https://github.com/slymanmrcan/win-utility/issues) first.
 For a suspected vulnerability, follow the [security policy](SECURITY.md).
 

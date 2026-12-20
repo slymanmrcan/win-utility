@@ -9,8 +9,8 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Build-Release.
 
 The build checks tracked paths, some common token and user profile patterns, JSON syntax,
 launcher encoding and the installer BOM. These checks cannot detect every secret. Review
-the staged diff and commit author before pushing. Use a public alias and a private commit
-address for public work. Do not post unredacted logs or share a ZIP of a working directory.
+the staged diff and commit author before pushing. Choose a commit address you are
+comfortable publishing. Do not post unredacted logs or share a ZIP of a working directory.
 
 The script runs the defaults, mocked restore point and off-screen WinForms tests. It then
 builds both WPF programs and runs their isolated tests. Live installation, brightness
@@ -19,6 +19,22 @@ of runtime files goes into the ZIP. Every entry is compared to its input before 
 writes the SHA-256 file. The handover note stays in Git and is excluded from archives.
 The executables are unsigned. Independent builds can differ, so check a downloaded ZIP
 against the checksum published with that same build.
+
+## README screenshots
+
+Keep the three images in `docs/screenshots/` so the README also works in the Windows ZIP.
+When the UI changes, run the build above and inspect these sample renders before copying
+them. Check for personal information and local paths. Never use live monitor probe output
+or a screenshot of a personal desktop.
+
+| Sample render after a normal build | Published filename |
+|---|---|
+| `tmp/Installer.png` | `installer.png` |
+| `modules/desktop-ui/bin/PanelSample.png` | `desktop-panel.png` |
+| `modules/monitor-panel/bin/Preview.png` | `monitor-panel.png` |
+
+Rebuild the package after replacing an image. The script verifies the tracked PNG
+signatures and compares all three archived files against the checked-in samples.
 
 ## Publish
 

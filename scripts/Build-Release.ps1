@@ -9,6 +9,11 @@ if ($PSVersionTable.PSEdition -ne 'Desktop' -or ![Environment]::Is64BitProcess) 
     throw 'Use the 64-bit Windows PowerShell 5.1 (powershell.exe).'
 }
 $root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
+$screenshots = @(
+    'docs/screenshots/installer.png',
+    'docs/screenshots/desktop-panel.png',
+    'docs/screenshots/monitor-panel.png'
+)
 
 function Invoke-CheckedProgram([string]$File, [string[]]$Arguments) {
     & $File @Arguments
@@ -38,6 +43,13 @@ function Test-SourceFiles {
         if ($file -match '(^|/)(state|bin|obj|kayitlar|dist|tmp|\.ssh|\.aws)/|(^|/)(\.env(\..*)?|id_rsa|id_ed25519|pins\.json)$|\.(pfx|p12|key|pem|log|bundle|exe|dll|zip)$') {
             throw "Unexpected local or binary file in Git: $file"
         }
+        if ($file -in $screenshots) {
+            $bytes = [IO.File]::ReadAllBytes((Join-Path $root $file))
+            if ($bytes.Length -lt 8 -or [BitConverter]::ToString($bytes,0,8) -ne '89-50-4E-47-0D-0A-1A-0A') {
+                throw "Invalid PNG signature: $file"
+            }
+            continue
+        }
         $text = [IO.File]::ReadAllText((Join-Path $root $file))
         if ($text -match '(?i)-----BEGIN (?:[\w ]+ )?PRIVATE KEY-----|\bgh[pousr]_[a-z0-9]{30,}|github_pat_[a-z0-9_]{40,}|\b(?:AKIA|ASIA)[A-Z0-9]{16}\b|[a-z]:[\\/]+Users[\\/]+[^\\/\s]+|/(?:Users|home)/[\w.-]+/') {
             throw "Review possible credentials or a private profile path in $file."
@@ -59,7 +71,7 @@ function New-ReleaseZip([string]$Tag) {
         'modules/desktop-ui/config/panel.json', 'modules/desktop-ui/bin/DesktopPanel.exe',
         'modules/monitor-panel/README.md', 'modules/monitor-panel/Open.bat',
         'modules/monitor-panel/bin/MonitorPanel.exe'
-    )
+    ) + $screenshots
     Add-Type -AssemblyName System.IO.Compression
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $out = Join-Path $root 'dist'

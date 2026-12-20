@@ -26,7 +26,7 @@ Shared task board. Rules for using it are in `AGENTS.md`.
 
 | ID | Description | Agent | Branch | Affected Modules | Status |
 |---|---|---|---|---|---|
-| CX-007 | Add four Turkish GitHub issue forms, a chooser, a pull request template and project-specific contribution and security reporting guidance. Verify the live chooser after merging to the default branch. | Codex | `codex/community-templates` | community, docs | Ready for review |
+| — | Nothing waiting for review. | — | — | — | — |
 
 ## Completed
 
@@ -35,6 +35,8 @@ agent did the work, the Agent column says "Unrecorded".
 
 | ID | Description | Agent | Branch | Affected Modules | Status |
 |---|---|---|---|---|---|
+| CX-008 | Community code of conduct, README navigation, live badges and three sample screenshots included in the Windows package. See [the screenshot guide](docs/releases.md#readme-screenshots). Repository description, topics and private vulnerability reporting are separate administrator settings. | Codex | `codex/community-profile` | community, docs, build | Completed |
+| CX-007 | Four Turkish GitHub forms, chooser, pull request template and contribution and security guides merged in 79a1a7d. Verified the GitHub previews of all 15 fields, both chooser links and the community checklist. No issue submitted. | Codex | `codex/community-templates` | community, docs | Completed |
 | CX-006 | First public release v1.1.0. MIT license, Windows CI, isolated tests, version checks, ZIP and checksum. Reviewed tracked files and metadata, excluded local state and the handover note from downloads. See [the release guide](docs/releases.md). No live installer run. | Codex | `codex/public-release` | build, distribution | Completed |
 | CL-012 | The result footer reads `$Sync.GeriYuklemeNoktasi` and shows recovery instructions only for a confirmed point. See [the UI data table](docs/ui.md). Tests cover all four outcomes, a missing key, restart visibility and compact layout. No worker change. | Codex | `codex/restore-result-ui` | installer UI | Completed |
 | CX-005 | Standalone [Monitor Panel](modules/monitor-panel/README.md). Builds, simulated writes, live detection and authorized one-step changes passed on the VA24EHF and built-in display. Both levels were restored and verified. The local YASB target was launched directly and both AppBar alignment checks passed. Physical hot-plug, clicking the sun and the advanced shortcut remain interactive checks. | Codex | `codex/monitor-panel` | monitor-panel | Completed |
