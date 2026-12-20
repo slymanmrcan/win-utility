@@ -26,7 +26,7 @@ Shared task board. Rules for using it are in `AGENTS.md`.
 
 | ID | Description | Agent | Branch | Affected Modules | Status |
 |---|---|---|---|---|---|
-| CX-009 | [Dock window filter](modules/desktop-ui/README.md#controls) excludes tool and non-activating windows even with `WS_EX_APPWINDOW`. Both builds and off-screen tests passed. Backed up and updated the installed panel with user approval. Verified the Raycast helper disappeared, minimized windows stayed listed, hidden windows stayed hidden and both displays passed `--check-running` at 96 and 120 DPI. Interactive switching remains in CL-007. | Codex | `codex/dock-window-filter` | desktop-ui | Ready for review |
+| — | Nothing waiting for review. | — | — | — | — |
 
 ## Completed
 
@@ -35,6 +35,7 @@ agent did the work, the Agent column says "Unrecorded".
 
 | ID | Description | Agent | Branch | Affected Modules | Status |
 |---|---|---|---|---|---|
+| CX-009 | [Dock window filter](modules/desktop-ui/README.md#controls) excludes tool and non-activating windows even with `WS_EX_APPWINDOW`. Both builds and off-screen tests passed on 3727801. Backed up and updated the installed panel with user approval. Verified the Raycast helper disappeared, minimized windows stayed listed, hidden windows stayed hidden and both displays passed `--check-running` at 96 and 120 DPI. Interactive switching remains in CL-007. | Codex | `codex/dock-window-filter` | desktop-ui | Completed |
 | CX-008 | Community code of conduct, README navigation, live badges and three sample screenshots included in the Windows package. See [the screenshot guide](docs/releases.md#readme-screenshots). Repository description, topics and private vulnerability reporting are separate administrator settings. | Codex | `codex/community-profile` | community, docs, build | Completed |
 | CX-007 | Four Turkish GitHub forms, chooser, pull request template and contribution and security guides merged in 79a1a7d. Verified the GitHub previews of all 15 fields, both chooser links and the community checklist. No issue submitted. | Codex | `codex/community-templates` | community, docs | Completed |
 | CX-006 | First public release v1.1.0. MIT license, Windows CI, isolated tests, version checks, ZIP and checksum. Reviewed tracked files and metadata, excluded local state and the handover note from downloads. See [the release guide](docs/releases.md). No live installer run. | Codex | `codex/public-release` | build, distribution | Completed |
