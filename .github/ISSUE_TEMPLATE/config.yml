@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Güvenlik açığı bildirme
+    url: https://github.com/slymanmrcan/win-utility/security/policy
+    about: Güvenlik açığı ayrıntılarını herkese açık bir kayda eklemeden önce bu yönergeyi oku.
+  - name: Güncel sürümü indir
+    url: https://github.com/slymanmrcan/win-utility/releases/latest
+    about: Windows paketine, sürüm notlarına ve SHA-256 dosyasına ulaş.

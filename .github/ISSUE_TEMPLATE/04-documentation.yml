@@ -1,0 +1,25 @@
+name: Belge düzeltmesi öner
+description: Eksik bir adımı, bozuk bağlantıyı veya anlaşılmayan bir açıklamayı bildir.
+title: "[Belge] "
+labels: [documentation]
+body:
+  - type: input
+    id: location
+    attributes:
+      label: Hangi sayfa veya bölüm?
+      description: GitHub bağlantısı ya da dosya adı ve başlık yeterli. Bilgisayarındaki tam dosya yolunu paylaşma.
+      placeholder: README.md — Monitör paneli
+    validations:
+      required: true
+  - type: textarea
+    id: issue
+    attributes:
+      label: Hangi bilgi hatalı veya eksik?
+      description: Hangi adımın anlaşılmadığını veya nerede farklı bir sonuç aldığını yaz.
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Önerdiğin düzeltme
+      description: İstersen örnek bir cümle veya güncel bir bağlantı ekle.

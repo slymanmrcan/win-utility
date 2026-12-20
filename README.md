@@ -121,6 +121,20 @@ Listeler `ayarlar/` klasöründe, düz JSON dosyaları:
   şifresini giriyorsan, kişisel ayarlar (görsel efektler, fare vb.) o hesaba gider.
 - Windows PowerShell 5.1 ile çalışır; ayrıca bir şey kurmaya gerek yok.
 
+## Yardım ve geri bildirim
+
+Önce [mevcut bildirimlere](https://github.com/slymanmrcan/win-utility/issues) göz at.
+Aynı konu yoksa uygun formu seç.
+
+- [Hata bildir](https://github.com/slymanmrcan/win-utility/issues/new?template=01-bug.yml)
+- [Özellik öner](https://github.com/slymanmrcan/win-utility/issues/new?template=02-feature.yml)
+- [Soru sor](https://github.com/slymanmrcan/win-utility/issues/new?template=03-question.yml)
+- [Belge düzeltmesi öner](https://github.com/slymanmrcan/win-utility/issues/new?template=04-documentation.yml)
+
+Bu formlar herkese açık. Güvenlik açıkları için
+[güvenlik bildirimi yönergesini](https://github.com/slymanmrcan/win-utility/security/policy) izle.
+Kod veya belge göndermek için [katkı rehberine](https://github.com/slymanmrcan/win-utility/blob/main/CONTRIBUTING.md) bak.
+
 ## Geliştirme ve lisans
 
 Kaynak depoda `powershell.exe -NoProfile -File .\scripts\Build-Release.ps1` komutu testleri

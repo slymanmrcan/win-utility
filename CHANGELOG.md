@@ -5,6 +5,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Turkish GitHub forms for bugs, feature requests, questions and documentation
+  corrections, with links from the README and labels for each report type.
+- A project-specific pull request template, contribution guide and security reporting instructions.
+
 ## [1.1.0] - 2026-12-21
 
 ### Added

@@ -1,0 +1,31 @@
+name: Özellik öner
+description: Yeni bir özellik veya mevcut bir işlev için iyileştirme öner.
+title: "[Öneri] "
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        [Açık önerilere](https://github.com/slymanmrcan/win-utility/issues?q=is%3Aissue%20is%3Aopen%20label%3Aenhancement) göz at.
+        Aynı fikir varsa kullanım örneğini oraya ekleyebilirsin. Paylaştığın bilgiler herkese açık.
+  - type: textarea
+    id: need
+    attributes:
+      label: Hangi işi yapmak istiyorsun?
+      description: Hangi ekranda veya işlemde zorlandığını bir örnekle anlat.
+      placeholder: Harici ekranımda akşam ve gündüz farklı parlaklık değerleri kullanıyorum.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Nasıl çalışmasını istersin?
+      description: Özelliğin hangi durumda devreye gireceğini ve beklediğin sonucu yaz.
+      placeholder: Monitör panelinde iki parlaklık değeri kaydedip tek tıkla aralarında geçmek istiyorum.
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: Alternatifler ve dikkat edilmesi gerekenler
+      description: Mevcut çözümünü, etkilenebilecek cihazları veya bir sistem değişikliğinin nasıl geri alınmasını istediğini ekleyebilirsin.

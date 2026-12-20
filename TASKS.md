@@ -26,7 +26,7 @@ Shared task board. Rules for using it are in `AGENTS.md`.
 
 | ID | Description | Agent | Branch | Affected Modules | Status |
 |---|---|---|---|---|---|
-| — | Nothing waiting for review. | — | — | — | — |
+| CX-007 | Add four Turkish GitHub issue forms, a chooser, a pull request template and project-specific contribution and security reporting guidance. Verify the live chooser after merging to the default branch. | Codex | `codex/community-templates` | community, docs | Ready for review |
 
 ## Completed
 

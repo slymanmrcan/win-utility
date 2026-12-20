@@ -1,0 +1,22 @@
+name: Soru sor
+description: Kullanım, kurulum veya uyumluluk hakkında yardım iste.
+title: "[Soru] "
+labels: [question]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        [Kullanım kılavuzunda](https://github.com/slymanmrcan/win-utility#kullanım) yanıtı bulamazsan buradan sorabilirsin.
+        Sorun herkese görünür. Kişisel bilgileri, tam günlükleri ve güvenlik açığı ayrıntılarını paylaşma.
+  - type: textarea
+    id: question
+    attributes:
+      label: Neyi öğrenmek istiyorsun?
+      placeholder: Dikey paneli yalnızca ana ekranımda nasıl gösterebilirim?
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Hangi adımda takıldın?
+      description: İstersen Win11 Kit sürümünü ve daha önce denediklerini ekle. Soruyu yanıtlamak için sistemi değiştiren bir işlemi tekrarlaman gerekmez.

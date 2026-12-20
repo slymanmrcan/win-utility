@@ -1,0 +1,71 @@
+name: Hata bildir
+description: Çalışmayan bir özelliği veya beklenmeyen bir değişikliği bildir.
+title: "[Hata] "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Önce [mevcut bildirimlerde](https://github.com/slymanmrcan/win-utility/issues?q=is%3Aissue) aynı hatayı ara.
+        Bu form herkese açık. Güvenlik açıkları için [özel bildirim yönergesini](https://github.com/slymanmrcan/win-utility/security/policy) izle.
+  - type: dropdown
+    id: component
+    attributes:
+      label: Sorun nerede?
+      options:
+        - Kurulum ekranı veya başlatıcı
+        - Uygulama kurma veya kaldırma
+        - Hızlandırma, temizlik veya geri yükleme
+        - Dikey masaüstü paneli
+        - Monitör ve parlaklık paneli
+        - İndirme veya derleme
+        - Diğer
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Win11 Kit sürümü
+      description: ZIP dosyasındaki sürümü ya da kaynak kod kullanıyorsan kısa commit kimliğini yaz. Bilmiyorsan belirt.
+      placeholder: v1.1.0
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows sürümü
+      description: Biliyorsan yalnızca Windows sürümünü ve derleme numarasını yaz.
+      placeholder: Windows 11 24H2, 26100
+  - type: textarea
+    id: steps
+    attributes:
+      label: Sorun hangi adımlardan sonra oldu?
+      description: Seçtiğin seçenekleri ve yaptığın işlemleri sırayla anlat. Hatayı göstermek için kurulumu veya temizliği yeniden çalıştırma.
+      placeholder: |
+        1. İkinci ekranı bağladım.
+        2. Monitör panelini açtım.
+        3. Harici ekranın kaydırıcısını hareket ettirdim.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Ne olmasını bekliyordun?
+      placeholder: Yalnızca harici ekranın parlaklığı değişmeliydi.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Ne oldu?
+      description: Hata mesajı, beklenmedik bir ayar değişikliği veya ekran sorunu varsa belirt.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Ek bilgiler veya kısa günlük alıntısı
+      description: |
+        Panel sorunlarında ekran sayısı ve ölçeklendirme yardımcı olur.
+        Günlükten yalnızca ilgili satırları ekle. Kullanıcı ve cihaz adlarını, dosya yollarını, seri numaralarını ve anahtarları gizle.
+      render: text
