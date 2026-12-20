@@ -1,0 +1,71 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [Unreleased]
+
+## [1.1.0] - 2026-12-21
+
+### Added
+
+- MIT license and the first public Windows x64 release.
+- [Windows build and release workflow](docs/releases.md) with isolated tests, both compiled
+  panels, an allowlisted ZIP and a SHA-256 checksum.
+- Standalone [Monitor Panel](modules/monitor-panel/README.md) with per-display brightness
+  controls, automatic discovery, an optional shortcut to the VA24EHF controls and an
+  example YASB sun button.
+- The worker reports the restore point outcome in `$Sync.GeriYuklemeNoktasi` (`istenmedi`,
+  `olusturuldu`, `olusturulamadi`, `vazgecildi`) for the UI to use.
+- [System worker notes](docs/system.md): startup, option sources and defaults, run order, how
+  results are reported, restore point outcomes, log and undo, with review findings for the
+  restore point step.
+- Mock tests for the restore point step (`tests/Test-RestorePoint.ps1`). They read the installer
+  as data and change nothing on the machine. They describe the CX-003 behaviour.
+- [UI goals and data flow](docs/ui.md), with responsibilities for the WinForms screens,
+  desktop panel and system worker, plus a Turkish guide to the standalone panel.
+- Shared multi-agent workflow: `AGENTS.md` (common rules), `CLAUDE.md` (Claude Code notes),
+  `TASKS.md` (task board), this changelog, a root `.gitignore` and a `.gitattributes` that sets
+  line endings without renormalizing existing files.
+- Read-before-write for settings: registry, service, scheduled task, power plan and hibernation
+  changes log the previous value (`old -> new`, or that it did not exist) and an undo command;
+  values that already match are left alone.
+- Run summary showing how many settings changed and how many were already set.
+- Progress bar and colour-coded log (green = done, red = failed) in the main window, plus
+  Restart and Open log buttons.
+- Standalone WPF desktop panel preview in `modules/desktop-ui`, built with the in-box
+  .NET Framework 4.8 compiler, with panel tests and a check of the installer defaults
+  (`tests/Test-Defaults.ps1`).
+- Win11 Kit installer: `Baslat.bat` launcher, WinForms selection window, winget app installs,
+  built-in app removal, speed-up and cleanup options, "Win11 Kit öncesi" restore point and run
+  logs in `kayitlar/`; app lists in `ayarlar/*.json`.
+
+### Changed
+
+- The run summary shows the `rstrui` undo hint only when a restore point was created, and says
+  so when a run has none. The cancel message no longer claims that nothing changed.
+- The WinForms installer now uses the desktop panel's graphite palette, a section sidebar,
+  responsive app cards, live counts, search, a selected-only filter and a matching progress view. A standalone UI test can
+  display a sample run without invoking the installer.
+- Scheduled tasks are disabled with `Disable-ScheduledTask` instead of `schtasks`.
+- Unchecked by default: background Store apps (can stop Phone Link notifications), Everything
+  and WizTree.
+- README explains the `~`, `+` and `=` log markers and how to undo a single setting.
+- The installer's work runs in a background runspace so the window stays responsive; console
+  output was replaced by the in-window log and the console is hidden after elevation. The first packaged version is 1.1.0.
+- The launcher prints a message while the installer opens; README usage steps updated.
+- Unchecked by default: removal of the Xbox app, Xbox Game Bar, new Outlook and Mail, and Phone
+  Link; the "reduce visual effects" and Game Mode / Game DVR options.
+
+### Fixed
+
+- The installer result footer shows recovery instructions only for a confirmed restore
+  point. Cancelling now explains that System Protection may have been enabled.
+- The restore point step puts `SystemRestorePointCreationFrequency` back with its original data
+  and type (or deletes it only if it did not exist), no longer counts it as a changed setting,
+  and reports `[OK]` only when Windows lists a new restore point.
+- Desktop Panel now reserves its width on each monitor so maximized windows stay clear of the panel. The supplied configuration enables `ReserveSpace`. Exit releases the space. Set it to `false` to use the previous overlay mode.
+
+### Removed
+
+- Local logs, pin data and reference machine notes are excluded from release packages.

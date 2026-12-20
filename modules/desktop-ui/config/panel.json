@@ -1,0 +1,8 @@
+{
+  "WidthDip": 52,
+  "ReserveSpace": true,
+  "TopInsetPx": 30,
+  "Monitors": "all",
+  "Search": "windows",
+  "HideOnFullscreen": true
+}

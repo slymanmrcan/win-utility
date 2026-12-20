@@ -1,0 +1,229 @@
+Windows 11’de Mac alışkanlıkları ve oyun uyumluluğu
+Proje devir notu • 20 Aralık 2026 • Türkçe
+
+Bu not mevcut, daha geniş kapsamlı bir projeye eklenmek üzere hazırlanmış bir Windows örneğidir. Önce genel ilkeleri, ardından bu bilgisayarda uygulanan ayarları ve doğrulama sonuçlarını içerir. Sondaki AutoHotkey v2 kodu kullanılan profilin tam metnidir. Bilgisayara erişim ya da değişiklik yapma izni bu belgeyle aktarılmaz.
+
+1. Mevcut projeyle nasıl birleştirilir?
+
+İlk mesaj önerisi
+
+“Bu notu mevcut projemdeki Windows çalışmasıyla karşılaştır. Önce mevcut hedefleri ve elindeki dosyaları özetle. Çakışan kararları, eksik bilgileri ve zaten tamamlanan işleri ayrı göster. Genel ilkeleri, bu Acer’a özgü ayarları ve henüz denenmemiş önerileri birbirinden ayır. Projenin kullandığı yapıyı koruyarak kısa bir entegrasyon planı çıkar. İlk aşamada dosya veya sistem değiştirme. Aynı kurulumları tekrarlama. Performans iddialarını ölçümle, klavye ve görev çubuğu değişikliklerini kabul testi ve geri alma adımıyla eşleştir.”
+
+Mevcut projenin kapsamı, dosyaları ve kullandığı araçlar bu notu hazırlarken görülmedi. Projenin erişilebilir belgelerini esas al. Önceki sohbetlere veya yerel bilgisayara erişimin olduğunu varsayma. Proje bir otomasyon içeriyorsa değişiklik öncesi mevcut değeri oku, aynıysa atla, farklıysa eski değeri cihaz bazında sakla. Genel yöntem ile cihazın uygulama listesini ve görünüm tercihlerini ayrı tut.
+
+2. Kullanıcının hedefi ve tercihleri
+
+• Ana geliştirme cihazı Mac mini M4. Bu Windows dizüstü günlük işler ve ara sıra oyun için kullanılıyor. İki sistem arasında geçişte alışılmış kısayolları korumak, gereksiz arka plan işlerini azaltmak ve görünümü sadeleştirmek amaçlanıyor.
+• Kullanıcı Win tuşunun yalnızca günlük uygulamalarda Command gibi davranmasını seçti. Oyun pencereleri kapsam dışında. Sol Alt kelime gezinmesinde Option görevinde. Türkçe klavyede sağ Alt / AltGr korunuyor.
+• Kullanıcı arama için Raycast’i seçti. PowerToys Run ile Komut Paleti kapalı kalsın. Telefon Bağlantısı korunsun.
+• Kullanıcı yalnız bu bilgisayardaki eski Posta, Takvim ve Kişiler uygulamalarının kaldırılmasını onayladı. Başka bir cihaz için aynı karar verilmiş sayılmaz.
+
+3. Başka cihazlara taşınabilecek yöntem
+
+A. Önce envanter çıkar. Windows yapı numarası, disk alanı, mevcut başlangıç uygulamaları, güç planı, etkin klavye profilleri, arama araçları ve kabuk modlarını kaydet. Anlık bellek kullanımını veya doluluk oranını tek başına yavaşlığın nedeni sayma.
+B. Aynı işi yapan yardımcı araçları belirle. Tek bir arama kısayolu ve tek bir tuş eşleme katmanı seç. Mevcut yazılım yeterliyse ikinci bir arka plan süreci ekleme.
+C. Klavye davranışını etkin pencerenin uygulamasına göre sınırla. Varsayılan olarak tanınmayan süreçlere eşleme uygulama. Devre dışı bırakma seçeneğini görünür tut. Tam ekran, Türkçe karakterler ve oyunlar için ayrı test yap.
+D. Görsel değişiklikleri tek tek uygula. Her adımda çalışan kabuğu ve yeni Explorer olaylarını kontrol et. Bir değişiklikten sonra çökmeler başlarsa son çalışan ayara dön. Bilinen riskli temayı otomatik etkinleştirme.
+E. Uygulama kaldırmadan önce yerel veri ihtimalini değerlendir. Oyun servislerini, çalışma zamanlarını, ekran kartı bileşenlerini, güvenlik güncellemelerini ve kişisel verileri toplu temizlikten uzak tut.
+F. Yeni araçları resmi sürümlerden edin. Sürümü, mimariyi, paket kaynağını ve sunulan doğrulama özetini kontrol et. Her çalıştırmada eski sürümü yeniden indirme. Kuruldu, çalışıyor, kullanıcı tarafından denendi ve performansı ölçüldü durumlarını ayrı raporla.
+
+4. Acer’da uygulanan ayarlar
+
+Cihaz • Acer Aspire A715-42G, Windows 11 Pro 26H2, yapı 26300.10251. Ryzen 5 5500U, 32 GB RAM, Radeon dahili grafik ve GTX 1650. Sistem SSD’sinde kontrol sırasında 36,5 GiB boştu. Steam’in C üzerindeki uygulama kayıtlarının toplamı yaklaşık 305 GiB idi. Oyunlar silinmedi veya taşınmadı. Özel “Aspire - Gunluk” güç planı değiştirilmedi. Açılış süresi ve FPS karşılaştırması yapılmadı.
+
+Arama ve önizleme
+• Raycast 2.18.1 bilgisayarda zaten vardı. Yeniden başlatıldı. Profil Win + Boşluk ile varsayılan Alt + Boşluk kombinasyonunu gönderiyor. Raycast kapalıysa kayıtlı Windows uygulama kimliğiyle açmayı deniyor. Başka cihazda bu kimliği ve kısayolu doğrula.
+• PowerToys 0.102.3290 içindeki PowerLauncher (PowerToys Run) ve CmdPal (Komut Paleti) açıktan kapalıya alındı. PowerToys yeniden başlatıldı. Keyboard Manager önceden kapalıydı ve öyle kaldı. Peek açıktı. Dosya Gezgini’nde Boşluk ile önizleme ve Ctrl + Boşluk ayarı korundu.
+• Arama modülleri kapatılmadan önce süreçlerin toplam özel çalışma kümesi tek örnekte yaklaşık 206 MiB idi. Bu bir kalıcı bellek kazanımı ölçümü değildir.
+
+Klavye
+• AutoHotkey v2.0.33 zaten kuruluydu. Masaüstündeki shortcut.ahk önce yedeklendi, sonra uygulama kapsamlı sürümle değiştirildi. Başlat’ta “Mac Kısayolları” ve “Mac Kısayollarını Düzenle” bağlantıları oluşturuldu. Oturum açılışında çalıştırma bağlantısı da eklendi. Üçü de masaüstündeki dosyaya bağlı. Dosya taşınırsa hedefler güncellenmeli.
+• Win + C/V/X/A kopyalama, yapıştırma, kesme ve tümünü seçme işlevlerini çağırır. Win + Q etkin pencereye Alt + F4 gönderir. Win + W Ctrl + W gönderir. Win + Shift + 4 ekran alıntısını açar. Tarayıcı ve düzenleyici gruplarında Win + oklar satır veya belge sınırlarına, sol Alt + sağ/sol ok kelime sınırlarına gider. Win + L ve Win + Tab yerel işlevlerini korur.
+• Ctrl + Shift + F12 desteklenen pencerelerde ve masaüstünde duraklatır veya sürdürür. Sistem tepsisindeki H menüsünden tamamen çıkılabilir. Win + Boşluk da masaüstünde tanımlıdır.
+• Kod bir uygulama izin listesi ve pencere boyutu denetimi kullanıyor. AutoHotkey işlemi oyun sırasında kendiliğinden kapanmaz. Bir tarayıcı içindeki pencere modlu oyunu normal sekmeden ayıramaz. Çoklu monitör, otomatik gizlenen görev çubuğu ve tam ekran tespiti gerçek kullanımda test edilmeli. Tarayıcıda sol Alt + ok, yerel geri / ileri işlevinin yerini alır. Win + V kapsam içindeyken Windows pano geçmişi yerine yapıştırır.
+
+Görünüm ve Windows ayarları
+• Windhawk 1.7.3 ve Windows 11 Taskbar Styler 1.11.2 önceden kuruluydu. Son tema WindowGlass_variant_FullLength. Önceden boş stil sabitlerine ElementBorderThickness=0 ve CornerRadius=16 eklendi. Görev çubuğu ortadaydı. Koyu mod ve saydamlık zaten açıktı.
+• HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced altında ShowTaskViewButton ve Start_IrisRecommendations değerleri DWORD 1’den 0’a alındı. Amaç Görev Görünümü düğmesini gizlemek ve Başlat önerilerini azaltmak. Görsel sonuç her Windows yapısında ayrıca kontrol edilmeli.
+• HKCU\Control Panel\Desktop altında MenuShowDelay dize değeri 400’den 160 ms’ye alındı. Bu ayar menü açılma gecikmesiyle ilgilidir. Sistem genelinde performans artışı ölçülmedi.
+• Kullanıcının hesabından Microsoft.People ve microsoft.windowscommunicationsapps kaldırıldı. Microsoft.YourPhone korundu. Xbox, oyun istemcileri, oyun kayıtları, GPU önbelleği ve sürücüler korundu.
+
+Yeni kurulan araçlar
+• LocalSend 1.19.1, Windows x64 taşınabilir sürüm. Aynı yerel ağda Mac ile dosya paylaşımı amaçlanıyor. Mac tarafındaki kurulum veya gerçek bir aktarım doğrulanmadı.
+• WinDirStat 2.9.3, taşınabilir paketin x64 uygulaması. Disk kullanımı analizi için kuruldu.
+• İki resmi ZIP’in SHA-256 değerleri sürüm kayıtlarıyla eşleşti. Uygulamalar kullanıcıya ait yerel Programs dizinindeki LocalSend-Portable ve WinDirStat-Portable klasörlerine açıldı. Başlat bağlantıları doğrulandı. Otomatik başlatmaya eklenmediler.
+
+5. Kararlılık kaydı ve geri dönüş
+
+20 Aralık 2026, cihazın yerel saati
+• DockLike denemesinden hemen sonra 21.19.54, 21.20.06 ve 21.20.13’te üç Explorer.EXE çökmesi kaydedildi. Olay 1000, Windows.UI.Xaml.dll, hata 0xc000027b. Windhawk Toolkit sistem kararsızlığı uyarısı gösterdi. Zamanlama DockLike ile ilişkiyi destekliyor. Kesin neden izole edilmedi.
+• 21.24.30’da WindowGlass (Full-Length) temasına geri dönüldü. 21.30.32’ye kadar incelenen Explorer ve kabuk günlüklerinde yeni çökme veya donma kaydı görülmedi. Altı dakikalık gözlem uzun süreli kararlılık kanıtı sayılmaz.
+• Bu Acer’da DockLike’ı yeniden etkinleştirme. Uyarı tekrarlanırsa önce yeni olayların saatini kontrol et. Yeni çökme varsa Windows 11 Taskbar Styler’ı geçici olarak kapatıp aynı senaryoyu karşılaştır. Gerekirse Windhawk Safe mode ile modları devre dışı bırakarak incele.
+
+Geri alma özeti
+• Klavyede H menüsünden çık ve shell:startup içindeki Mac Kısayolları bağlantısını kaldır. İstenirse eski betiği yerel yedekten geri yükle. Eski betik geneldi ve PowerToys Run bekliyordu. Onu yeniden etkinleştirmek oyun kapsamını da değiştirir.
+• PowerToys arama modülleri uygulama ayarlarından yeniden açılabilir. Önce Raycast kısayolu ile çakışmayı kontrol et.
+• Görev çubuğu için önceki WindowGlass (Full-Length) temasında eklenen iki stil sabitini temizle. Windows değerleri için yukarıda kaydedilen eski değerleri kullan.
+• Taşınabilir araçların kaldırılması gerekirse kullanıcı ayarlarını kontrol ettikten sonra yalnızca ilgili uygulama klasörü ve Başlat bağlantısını ele al.
+• Yerel Onceki-ayarlar.zip içinde eski betik ve önceki ayarlar saklanıyor. Mac-Kisayollari.html yerel kullanım rehberidir. Bu iki dosya paylaşılan metne eklenmedi. Yedek kaldırılan uygulamaları veya yerel posta, takvim ve kişi verilerini geri getirmez.
+
+6. Doğrulama ve sıradaki işler
+
+Doğrulandı
+• AutoHotkey /Validate ve yerleşik --check denetimleri 0 dönüş kodu verdi. --check, verilen örnek işlem adlarını ve sınıfları sınar. Gerçek tuş basışlarını sınamaz. Aşağıdaki kodun kaynak dosyası ile masaüstündeki betik aynı SHA-256 değerine sahipti.
+• Başlat bağlantılarının hedefleri, başlangıç kaydı ve çalışan AutoHotkey, Raycast, Explorer, Peek süreçleri kontrol edildi. PowerLauncher ve CmdPal süreçleri kapalıydı. Yeniden başlatılan Raycast’in ilk günlük kontrolünde önceki kısayol kayıt hatası tekrar görülmedi.
+
+Öncelikli kabul testleri
+1. Sonraki oturumda tek AutoHotkey örneği ve tek arama aracı çalıştığını kontrol et. Win + Boşluk, masaüstünde ve Brave’de yalnızca Raycast’i açmalı. Alt + Boşluk da Raycast’e gitmeli.
+2. Not Defteri’nde kopyala, yapıştır, geri al, Türkçe karakter, AltGr ve profil duraklatmayı dene. Dosya Gezgini’nde Boşluk önizlemesini ve Win + ok ile pencere yerleştirmeyi kontrol et.
+3. Bir oyunda pencere, kenarlıksız ve tam ekran modlarını dene. Profil bu oyun pencerelerinde kısayol çevirmemeli. Çıkışta ve uyku dönüşünde Explorer hata kayıtlarını yeniden kontrol et. Gerçek oyunda veya fiziksel klavyede henüz test yapılmadı.
+4. Hantallık sürerse aynı koşullarda açılış süresi, boşta CPU, özel bellek, disk etkinliği ve boş alanı karşılaştır. Büyük oyunları taşımayı ancak hedef diskin kapasitesi ve kullanıcının seçimi netse planla.
+
+7. Teknik başvuru bağlantıları
+
+Raycast kısayolları — https://manual.raycast.com/keyboard-shortcuts
+PowerToys genel ayarları — https://learn.microsoft.com/windows/powertoys/general
+Peek — https://learn.microsoft.com/windows/powertoys/peek
+Windhawk WindowGlass — https://github.com/ramensoftware/windows-11-taskbar-styling-guide/blob/main/Themes/WindowGlass/README.md
+Farklı bir yapı ve tema için benzer Explorer hata kaydı — https://github.com/ramensoftware/windhawk-mods/issues/6407
+LocalSend — https://github.com/localsend/localsend/releases/tag/v1.19.1
+WinDirStat — https://github.com/windirstat/windirstat/releases/tag/release/v2.9.3
+Eski Microsoft uygulamalarının destek durumu — https://support.microsoft.com/en-gb/outlook/outlook-for-windows-the-future-of-mail-calendar-and-people-on-windows-11
+
+8. Ek • shortcut.ahk • AutoHotkey v2
+
+Aşağıdaki işaretler arasında profilin kaynak metni yer alır. Kod incelemesi için sağlanmıştır. Başka bir cihaza uyarlarken uygulama adlarını, Raycast uygulama kimliğini ve kullanım tercihlerini yeniden doğrula.
+
+----- BEGIN shortcut.ahk -----
+#Requires AutoHotkey v2.0
+#SingleInstance Force
+#UseHook
+; Yalnızca aşağıdaki gündelik uygulamaların normal pencereleri.
+; Oyunlarda ve tam ekran pencerelerde hiçbir kısayol devralınmaz.
+
+ContextFor(exe, cls, fullscreen) {
+    if fullscreen
+        return ""
+    switch StrLower(exe) {
+        case "explorer.exe":
+            return cls = "CabinetWClass" ? "files" : ""
+        case "brave.exe", "msedge.exe", "chrome.exe", "firefox.exe":
+            return "browser"
+        case "notepad.exe", "chatgpt.exe", "code.exe", "antigravity.exe",
+             "antigravity ide.exe", "winword.exe", "excel.exe", "powerpnt.exe",
+             "obsidian.exe", "notepad++.exe", "slack.exe", "telegram.exe":
+            return "editor"
+        case "raycast.exe", "localsend_app.exe", "windirstat.exe":
+            return "utility"
+    }
+    return ""
+}
+
+CurrentContext() {
+    try {
+        id := WinExist("A")
+        if !id
+            return ""
+        w := "ahk_id " id
+        exe := WinGetProcessName(w)
+        context := ContextFor(exe, WinGetClass(w), false)
+        if !context
+            return ""
+        WinGetPos &x, &y, &width, &height, w
+        loop MonitorGetCount() {
+            MonitorGet A_Index, &l, &t, &r, &b
+            if (x <= l && y <= t && x + width >= r && y + height >= b)
+                return ""
+        }
+        return context
+    } catch {
+        return ""
+    }
+}
+
+if (A_Args.Length && A_Args[1] = "--check") {
+    for exe in ["cs2.exe","VALORANT-Win64-Shipping.exe","bfv.exe","bf1.exe","dota2.exe","Warframe.x64.exe","steam.exe","RiotClientServices.exe","unknown.exe"]
+        if ContextFor(exe, "", false) != ""
+            ExitApp 21
+    if (ContextFor("brave.exe","",true) != "" || ContextFor("explorer.exe","Shell_TrayWnd",false) != "")
+        ExitApp 22
+    if (ContextFor("brave.exe","",false) != "browser" || ContextFor("explorer.exe","CabinetWClass",false) != "files" || ContextFor("notepad.exe","",false) != "editor")
+        ExitApp 23
+    ExitApp 0
+}
+
+A_IconTip := "Mac Kısayolları | Win = Command"
+A_TrayMenu.Insert("1&", "Kısayolları düzenle", (*) => Run('notepad.exe "' A_ScriptFullPath '"'))
+A_TrayMenu.Insert("2&", "Duraklat veya sürdür", (*) => Suspend(-1))
+A_TrayMenu.Insert("3&", "Kısayolları kapat", (*) => ExitApp())
+A_TrayMenu.Insert("4&")
+
+#HotIf CurrentContext() != ""
+#a::Send "^a"
+#c::Send "^c"
+#v::Send "^v"
+#x::Send "^x"
+#z::Send "^z"
+#+z::Send "^y"
+#s::Send "^s"
+#f::Send "^f"
+#o::Send "^o"
+#p::Send "^p"
+#n::Send "^n"
+#+n::Send "^+n"
+#w::Send "^w"
+#q::Send "!{F4}"
+#m::WinMinimize "A"
+#h::WinMinimize "A"
+#+v::Send "^+v"
+#+3::Send "#{PrintScreen}"
+#+4::Send "#+s"
+#+5::Send "#+s"
+#HotIf (CurrentContext() != "" || WinActive("ahk_class Progman ahk_exe explorer.exe") || WinActive("ahk_class WorkerW ahk_exe explorer.exe"))
+#Space:: {
+    if ProcessExist("Raycast.exe")
+        SendEvent "!{Space}"
+    else
+        Run "explorer.exe shell:AppsFolder\Raycast.Raycast_qypenmj9wpt2a!Raycast"
+}
+#SuspendExempt
+^+F12::Suspend -1
+#SuspendExempt False
+
+; Explorer'da pencere yerleştirme, Alt+ok ve dosya silme davranışı değişmez.
+#HotIf (CurrentContext() = "browser" || CurrentContext() = "editor")
+#t::Send "^t"
+#+t::Send "^+t"
+#r::Send "^r"
+#+r::Send "^+r"
+#b::Send "^b"
+#i::Send "^i"
+#Left::Send "{Home}"
+#Right::Send "{End}"
+#Up::Send "^{Home}"
+#Down::Send "^{End}"
+#+Left::Send "+{Home}"
+#+Right::Send "+{End}"
+#+Up::Send "^+{Home}"
+#+Down::Send "^+{End}"
+<!Left::Send "^{Left}"
+<!Right::Send "^{Right}"
+<!+Left::Send "^+{Left}"
+<!+Right::Send "^+{Right}"
+<!Backspace::Send "^{Backspace}"
+
+#HotIf CurrentContext() = "browser"
+#1::Send "^1"
+#2::Send "^2"
+#3::Send "^3"
+#4::Send "^4"
+#5::Send "^5"
+#6::Send "^6"
+#7::Send "^7"
+#8::Send "^8"
+#9::Send "^9"
+#HotIf
+
+
+----- END shortcut.ahk -----
+

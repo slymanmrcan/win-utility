@@ -1,0 +1,71 @@
+# Win11 Kit UI
+
+Codex maintains the installer screens and the standalone desktop panel. The two have
+different jobs. A person preparing a PC needs to see what will change and how to recover.
+A person using the PC every day needs quick access to windows without losing screen space
+or interrupting a game.
+
+## Installer
+
+Keep the Turkish selection, confirmation, progress and result screens in one responsive
+WinForms window. Show the effect of an option next to its checkbox. Preserve the user's
+choices across tabs. Use text and symbols alongside color so a warning or failure is
+recognizable even without color. Keep the run log accessible when a step fails.
+
+The graphite sidebar uses the desktop panel's blue focus color and active marker.
+The installer draws its own WinForms controls and ships independently. Section counts
+include filtered rows. App cards wrap with the window width. System options use a single
+column to keep warnings readable. Both layouts use native checkboxes with the same
+underlying records. Search matches names and notes in the current section and combines
+with the selected-only filter. Changing sections clears both filters. Bulk actions always
+affect the entire section, including rows hidden by a filter.
+
+### Checking the view without running the installer
+
+From the repository root, run `powershell.exe -NoProfile -STA -File .\tests\Test-InstallerUI.ps1`.
+The harness loads an explicit list of functions from the parsed script, supplies sample
+device data and reads the real option definitions. It checks defaults, resets, navigation,
+Ctrl+F, filtering, sample progress and all five restore point outcomes. Inspect
+`tmp/InstallerResult.png` for the compact result footer with a confirmed point.
+The main views are in `tmp/Installer.png` and `tmp/InstallerSmall.png`.
+`tmp/InstallerFilter.png` shows long names and `tmp/InstallerCompact.png` shows the narrow grid.
+Add `-Show` for the interactive demo. Only the production entry point binds the real
+worker, log file and restart actions. The preview does not test elevation or any system changes.
+
+### Data exchanged with the worker
+
+The main runspace builds the controls in the `PENCERE` section of
+[`win11-kit.ps1`](../win11-kit.ps1). `Start-Isler` snapshots the selection after confirmation.
+`$IsciKodu` works in a separate runspace. `Update-Ilerleme` handles UI updates on the form timer.
+
+| Direction | Values | Meaning for the UI |
+|---|---|---|
+| Definitions → form | `ad`, `not`, `secili`, optional `kategori` | Use the supplied names, notes, defaults and category. “Önerilenler” restores the supplied defaults for that tab. |
+| Form → worker | `$Secim.Kur`, `Kaldir` | Send the selected records. One installation row can expand into several winget IDs, so confirmation counts can differ from progress steps. |
+| Form → worker | `$Secim.Hiz`, `Temiz` | Send the original `ad` strings. The worker matches them against `Get-Tanimlar`. Keep display formatting out of these values. |
+| Form → worker | `$Secim.GeriYukleme`, `Log` | Pass the restore point request and log path. A request alone does not establish that a restore point exists. |
+| Worker → form | `$Sync.GeriYuklemeNoktasi` | CL-012 reads the [worker outcome](system.md#outcomes) in `Show-UiResult`. Only `olusturuldu` offers `rstrui`. For `istenmedi` and `olusturulamadi`, explain why there is no point and refer to the log. For `vazgecildi`, mention that System Protection may now be enabled. A missing key means the result is unknown. |
+| Worker → form | `$Sync.Adim`, `Toplam`, `Durum`, `Kuyruk` | Show progress and drain queued `Tur` / `Metin` messages. Types are `baslik`, `bilgi`, `tamam`, `uyari` and `hata`. |
+| Both ways | `$Sync.Soru`, `Cevap` | Ask once while the answer is null. Send a Boolean back. False is a complete answer. |
+| Worker → form | `$Sync.Bitti`, `Iptal`, `HataSayisi`, `YenidenBaslat` | After the worker exits, drain the queue and distinguish unexpected exit, cancellation, errors and success. Reboot requires separate confirmation. |
+
+When changing an option, check its initial state, reset behavior, confirmation count and
+worker selection together. Record changes to this table and the corresponding worker behavior
+under the same task ID. See [the task board](../TASKS.md) for the system handoff.
+
+## Desktop panel
+
+Keep the left strip narrow and familiar to people who use a dock. Start and search stay at
+the top, pins and running windows share the middle, and system shortcuts and exit stay at
+the bottom. Use a graphite surface, the app's icon, a blue line for the active group and a
+dot for other running groups. Keep the order stable when focus changes.
+
+- Scale the width in logical pixels. Measure the top bar inset in physical pixels. A
+  maximized window should meet the panel edge exactly once on each display.
+- Hide on the display covered by a fullscreen app and return when it leaves fullscreen.
+  Preserve the native taskbar, top bar, keyboard mappings and the user's pins.
+- Prefer window events and brief feedback on interaction. Measure idle CPU and memory
+  separately for the test harness and a visible panel. Verify games in actual use.
+
+See the [panel guide](../modules/desktop-ui/README.md) for controls, limits and checks.
+CL-007 covers interactive verification. CL-009 tracks the separate installer decision.

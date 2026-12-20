@@ -1,0 +1,63 @@
+# Root ignore rules. Module folders may add their own .gitignore (keep those rules there).
+
+# --- macOS ---
+.DS_Store
+._*
+.AppleDouble
+.LSOverride
+.Spotlight-V100
+.Trashes
+.fseventsd
+
+# --- Windows ---
+Thumbs.db
+ehthumbs.db
+desktop.ini
+$RECYCLE.BIN/
+
+# --- IDEs and editors ---
+.vs/
+.vscode/
+.idea/
+.fleet/
+*.code-workspace
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.swp
+*~
+
+# --- Build output ---
+bin/
+obj/
+*.pdb
+
+# --- Logs, run records, temporary files ---
+# The installer writes one log per run to kayitlar/ next to win11-kit.ps1.
+/kayitlar/
+*.log
+*.tmp
+*.temp
+*.bak
+*.orig
+*.rej
+/tmp/
+/dist/
+
+# --- Release archives (the folder is shared as a zip, never committed as one) ---
+*.zip
+*.7z
+
+# --- Secrets and personal settings ---
+.env
+.env.*
+*.pfx
+*.p12
+*.snk
+*.pem
+*.key
+*.bundle
+*.local.json
+*.local.txt
+.claude/settings.local.json

@@ -1,0 +1,128 @@
+# Win11 Kit
+
+Zayıf Windows 11 bilgisayarlar için tek tıkla çalışan kurulum, temizlik ve hızlandırma aracı.
+Açılan pencereden istediğini işaretleyip **Başlat**'a basıyorsun, gerisini o yapıyor.
+
+## İndir
+
+[Son sürümden](https://github.com/slymanmrcan/win-utility/releases/latest) adı
+`windows-x64.zip` ile biten dosyayı indir ve tamamını klasöre çıkar. İki bağımsız panel
+derlenmiş olarak gelir. Kurucuyu çalıştırmadan da panelleri açabilirsin.
+
+İndirmeyi doğrulamak için aynı sürümdeki `.sha256` dosyasını da indir. PowerShell'de
+`Get-FileHash .\Win11-Kit-v1.1.0-windows-x64.zip -Algorithm SHA256` komutunun verdiği değeri
+dosyadaki ilk değerle karşılaştır. Başka bir sürüm için dosya adını değiştir.
+
+## Ne yapar
+
+| Sol menü | İçerik |
+|---|---|
+| **Uygulama kur** | 7-Zip, Notepad++, VLC, Git, Deskflow, oyun kütüphaneleri (VC++ / DirectX), HWiNFO, CrystalDiskInfo… winget ile sessiz kurulur |
+| **Gereksizleri kaldır** | Xbox, Game Bar, LinkedIn, Copilot, Teams, Widget'lar, Bing Haberler/Hava, Clipchamp, Solitaire, reklam uygulamaları (Candy Crush, TikTok…) |
+| **Hızlandırma** | Yüksek performans güç planı, görsel efektleri azaltma, Oyun Modu, telemetri ve reklamları kapatma, Başlat'ta Bing'i kapatma, Edge'in arka planda çalışmasını kapatma… |
+| **Temizlik ve bakım** | Geçici dosyalar, Windows Update önbelleği, DISM/SFC onarımı, tüm programları güncelleme |
+
+Varsayılan işaretler bilgisayara göre ayarlanır: dizüstüyse güç planı ve hazırda bekletme işaretsiz gelir,
+disk HDD ise SysMain kapatma işaretli gelir.
+
+## Kullanım
+
+Terminal bilgisi gerekmez, her şey pencereden yapılır.
+
+1. Bu klasörü Windows bilgisayara kopyala (USB, bulut, ne olursa). Zip olarak geldiyse **önce klasöre çıkar**.
+2. `Baslat.bat` dosyasına çift tıkla, yönetici izni sorulunca **Evet** de.
+   (Bir anlığına siyah pencere görünüp kapanır, normal.)
+3. Sol menüden bölüm seç. Uygulama kartına veya işlem satırına tıklayarak seçim yap.
+   **Ctrl+F** ile o bölümde ad veya açıklama ara. **Seçilenler** yalnızca işaretlediklerini gösterir.
+   **Tümünü göster** ile filtreyi kaldırabilirsin. Arama ve bölüm değişiklikleri seçimlerini korur.
+   **Önerilenler** ve **Hiçbiri**, filtre açıkken de bölümün tamamına uygulanır.
+   Menüdeki sayılar her bölümde kaç seçenek işaretlediğini gösterir. Alttaki toplamı kontrol et,
+   **Başlat**'a bas ve onayla.
+4. Aynı pencerede ilerleme çubuğu ve yapılanların listesi akar: yeşil = tamam, kırmızı = olmadı.
+5. Bitince **Yeniden başlat** düğmesine bas.
+
+Windows "bilinmeyen yayımcı" / SmartScreen uyarısı verirse: **Ek bilgi → Yine de çalıştır**.
+Arkada siyah bir pencere açık kalırsa kapatma; program onunla birlikte çalışıyor.
+
+Yalnızca görünümü denemek için proje klasöründe PowerShell'i açıp
+`powershell.exe -NoProfile -STA -File .\tests\Test-InstallerUI.ps1 -Show` komutunu çalıştır.
+**Önizleme** başlıklı pencerede cihaz bilgileri örnektir. **Başlat** örnek günlük gösterir,
+**Geri dön** seçimlere döner. Kurulum, kaldırma ve yeniden başlatma işlemleri çalışmaz.
+
+## Dikey masaüstü paneli (isteğe bağlı)
+
+Windows 11 x64'te `modules\desktop-ui\Preview.bat` dosyasına çift tıkla. Panel kurucudan
+bağımsız çalışır ve yönetici izni istemez. Açık uygulamalar solda görünür. Bir uygulamayı
+sabitlemek için simgesine sağ tıkla, sırasını değiştirmek için başka bir sabit simgenin üzerine sürükle.
+
+Varsayılan ayarla büyütülen pencereler panelin sağından başlar. Elle taşıdığın pencereler
+panelle örtüşebilir. En alttaki **… → Exit panel** ile tüm panelleri kapatıp ayrılan alanı
+geri alabilirsin. Panel Windows görev çubuğunun ayarlarını değiştirmez.
+[Panel ayarları ve testleri](modules/desktop-ui/README.md) modül kılavuzunda.
+
+## Monitör paneli (isteğe bağlı)
+
+`modules\monitor-panel\Open.bat` dosyasına çift tıkla. Panel dizüstü ekranını ve bağlı
+monitörleri otomatik bulur. Her karttaki kaydırıcı yalnızca o ekranın parlaklığını değiştirir.
+Fare tekerleğini veya yön tuşlarını da kullanabilirsin. **F5** ile yeniden tara, **Esc** ile kapat.
+
+Harici monitörün DDC/CI desteği açık olmalı. ASUS VA24EHF için mevcut Monitör Paneli
+kuruluysa **ASUS denetimleri** düğmesiyle FreeSync, renk ve görüntü profillerine erişebilirsin.
+Panel otomatik başlatma eklemez. [YASB güneş düğmesi ve teknik bilgiler](modules/monitor-panel/README.md)
+ayrı kılavuzda.
+
+## Geri alma
+
+**Başlamadan önce geri yükleme noktası oluştur** seçeneği varsayılan olarak işaretlidir.
+Windows normalde 24 saatte bir nokta oluşturur; araç bu sınırı yalnız bu adım için kaldırır,
+sonra ayarı eski haline getirir. Noktayı ancak Windows yeni noktayı listelediğinde
+"oluşturuldu" sayar. Oluşturulamazsa devam edip etmeyeceğini sorar. Seçeneği kaldırırsan veya
+uyarıya rağmen devam edersen o çalıştırmanın geri yükleme noktası olmaz; özet bunu söyler.
+Sonuç ekranında geri yükleme noktasının durumunu görebilirsin. Nokta oluşturulduysa
+`Win+R` → `rstrui` ile **Win11 Kit öncesi** kaydını tarihine göre seçebilirsin.
+Nokta oluşturulamayınca vazgeçersen seçtiğin işlemler başlamaz. Bu aşamada Sistem Koruması
+açılmış olabilir.
+
+Tek bir ayarı geri almak için geri yüklemeye gerek yok. Araç her ayarı değiştirmeden önce mevcut değerini okur,
+zaten istenen değerdeyse dokunmaz, farklıysa eskisini kayıt dosyasına (`kayitlar/`) yazar:
+
+| İşaret | Anlamı | Geri almak için |
+|---|---|---|
+| `~` | değişti: `eski -> yeni` | Kayıt Defteri Düzenleyicisi'nde (`regedit`) değeri eski haline getir |
+| `+` | önceden yoktu, araç ekledi | o değeri sil |
+| `=` | zaten böyleydi, dokunulmadı | bir şey yapma |
+
+Servisler, zamanlanmış görevler, güç planı ve hazırda bekletme satırlarında geri alma komutu da yazar.
+
+Kaldırılan bir uygulamayı geri istersen Microsoft Store'dan tekrar kurabilirsin.
+
+## Dokunmadıkları (bilerek)
+
+- **Windows Defender** ve **Windows Update**: kapatmak güvenlik açığı demek, hız kazancı da çok az.
+- **Edge**: kaldırılırsa Windows'un bazı parçaları ve WebView2 kullanan programlar bozulabiliyor.
+  Onun yerine arka planda çalışması kapatılıyor.
+- **Microsoft Store, Uygulama Yükleyici (winget), Hesap Makinesi, Fotoğraflar, Not Defteri, Paint, Ekran Alıntısı Aracı.**
+
+## Listeyi değiştirmek
+
+Listeler `ayarlar/` klasöründe, düz JSON dosyaları:
+
+- `uygulamalar.json`: kurulacak programlar. Yeni program eklemek için Windows'ta `winget search programadı`
+  yazıp çıkan **Id**'yi `"winget": ["Id"]` olarak ekle. `"secili": true` olanlar baştan işaretli gelir.
+- `kaldirilacaklar.json`: kaldırılacak Windows uygulamaları. Paket adını görmek için PowerShell'de
+  `Get-AppxPackage | Select Name` yaz.
+
+## Notlar
+
+- Her çalıştırmanın kaydı `kayitlar/` klasörüne yazılır (bitince **Kaydı aç** düğmesiyle de açılır).
+  Hata bildirirken yalnızca ilgili satırları paylaş. Bilgisayar adını, kullanıcı adını ve kişisel
+  dosya yollarını önce gizle.
+- Ayarlar Windows'a giriş yaptığın hesaba uygulanır. Yönetici izni sorulduğunda başka bir hesabın
+  şifresini giriyorsan, kişisel ayarlar (görsel efektler, fare vb.) o hesaba gider.
+- Windows PowerShell 5.1 ile çalışır; ayrıca bir şey kurmaya gerek yok.
+
+## Geliştirme ve lisans
+
+Kaynak depoda `powershell.exe -NoProfile -File .\scripts\Build-Release.ps1` komutu testleri
+çalıştırır, iki paneli derler ve `dist` klasörüne ZIP ile SHA-256 dosyasını yazar.
+Bu işlem gerçek kurulumu başlatmaz. Proje [MIT lisanslıdır](LICENSE).

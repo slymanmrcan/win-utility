@@ -1,0 +1,52 @@
+# Line endings between macOS and Windows. See AGENTS.md, "Encoding and line endings".
+#
+# Never run `git add --renormalize .` on the whole repository.
+# Baslat.bat and win11-kit.ps1 are stored with CRLF. `text=auto` leaves files that are already
+# stored with CRLF exactly as they are, so they stay byte-identical on both machines.
+# Git does not touch byte order marks: win11-kit.ps1 keeps its UTF-8 BOM, which Windows
+# PowerShell 5.1 needs to read Turkish characters. Do not add working-tree-encoding.
+
+# Detect text automatically for anything not listed below.
+* text=auto
+
+# Windows scripts: CRLF in every working tree.
+*.bat   text=auto eol=crlf
+*.cmd   text=auto eol=crlf
+*.ps1   text=auto eol=crlf
+*.psm1  text=auto eol=crlf
+*.psd1  text=auto eol=crlf
+*.sln   text=auto eol=crlf
+
+# Sources, data and docs: LF.
+*.cs        text eol=lf
+*.xaml      text eol=lf
+*.manifest  text eol=lf
+*.xml       text eol=lf
+*.json      text eol=lf
+*.md        text eol=lf
+*.txt       text eol=lf
+*.yml       text eol=lf
+*.yaml      text eol=lf
+.gitattributes text eol=lf
+.gitignore     text eol=lf
+LICENSE        text eol=lf
+
+# Keep the reference machine notes readable in Git, outside source archives.
+/my-config.txt export-ignore
+
+# Binary files: no line-ending conversion, no text diff.
+*.png    binary
+*.jpg    binary
+*.jpeg   binary
+*.gif    binary
+*.bmp    binary
+*.ico    binary
+*.exe    binary
+*.dll    binary
+*.pdb    binary
+*.zip    binary
+*.7z     binary
+*.ttf    binary
+*.otf    binary
+*.woff   binary
+*.woff2  binary
