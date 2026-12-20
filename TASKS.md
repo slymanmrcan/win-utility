@@ -26,7 +26,7 @@ Shared task board. Rules for using it are in `AGENTS.md`.
 
 | ID | Description | Agent | Branch | Affected Modules | Status |
 |---|---|---|---|---|---|
-| — | Nothing waiting for review. | — | — | — | — |
+| CX-009 | [Dock window filter](modules/desktop-ui/README.md#controls) excludes tool and non-activating windows even with `WS_EX_APPWINDOW`. Both builds and off-screen tests passed. Backed up and updated the installed panel with user approval. Verified the Raycast helper disappeared, minimized windows stayed listed, hidden windows stayed hidden and both displays passed `--check-running` at 96 and 120 DPI. Interactive switching remains in CL-007. | Codex | `codex/dock-window-filter` | desktop-ui | Ready for review |
 
 ## Completed
 

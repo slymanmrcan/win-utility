@@ -157,6 +157,14 @@ namespace DesktopPanel
     {
         private List<Group> previous = new List<Group>();
 
+        internal static bool IsTaskStyle(int extendedStyle, bool owned)
+        {
+            const int toolWindow = 0x00000080, appWindow = 0x00040000, noActivate = 0x08000000;
+            // Background helpers can also set WS_EX_APPWINDOW. Only let it override ownership.
+            if ((extendedStyle & (toolWindow | noActivate)) != 0) return false;
+            return !owned || (extendedStyle & appWindow) != 0;
+        }
+
         internal List<Group> Read(Pins pins, IntPtr active)
         {
             var groups = new Dictionary<string, Group>(Pins.Match);
@@ -169,9 +177,7 @@ namespace DesktopPanel
                 uint pid;
                 Native.GetWindowThreadProcessId(handle, out pid);
                 if (pid == Native.OwnPid || !Native.IsWindowVisible(handle)) return true;
-                int style = Native.GetWindowLongW(handle, -20);
-                // EX_APPWINDOW can override owner and tool-window exclusion.
-                if ((style & 0x40000) == 0 && ((style & 0x08000080) != 0 ||
+                if (!IsTaskStyle(Native.GetWindowLongW(handle, -20),
                     Native.GetWindow(handle, 4) != IntPtr.Zero)) return true;
                 string title = Native.Title(handle);
                 if (String.IsNullOrWhiteSpace(title) || Native.Cloaked(handle)) return true;

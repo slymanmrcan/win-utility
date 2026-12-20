@@ -44,6 +44,17 @@ namespace DesktopPanel
                 "fullscreen only on the covered display");
         }
 
+        private static void VerifyTaskStyles()
+        {
+            Check(!Tasks.IsTaskStyle(0x080C0080, false), "Raycast background helper is excluded");
+            Check(!Tasks.IsTaskStyle(0x00040080, false) && !Tasks.IsTaskStyle(0x08040000, false),
+                "app window flag cannot promote a tool or non-activating window");
+            Check(Tasks.IsTaskStyle(0, false) && Tasks.IsTaskStyle(0x00240100, false),
+                "ordinary and explicit app windows remain in the dock");
+            Check(!Tasks.IsTaskStyle(0, true) && Tasks.IsTaskStyle(0x00040000, true),
+                "owned windows still need an explicit app window flag");
+        }
+
         private static void VerifyPins(string file)
         {
             var pins = new Pins(file);
@@ -232,6 +243,7 @@ namespace DesktopPanel
             {
                 var config = Settings.Load(Path.Combine(Program.Root, "config", "panel.json"));
                 VerifyGeometry(new Settings { WidthDip = 52, TopInsetPx = 30 });
+                VerifyTaskStyles();
                 VerifyPins(temp);
                 File.Delete(temp);
                 var app = Program.CreateApp();

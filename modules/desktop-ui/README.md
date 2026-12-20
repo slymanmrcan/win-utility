@@ -8,6 +8,7 @@ Double-click **Preview.bat** on x64 Windows 11 as a regular user. The release ZI
 
 - Click a single-window app to switch, minimize or restore. A grouped button offers a window list. Right-click a supported app to pin or unpin. Drag one pinned icon onto another to reorder. Scroll through long lists.
 - The blue line marks the active group. Dots mark other running apps. Both displays share one list.
+- Minimized windows stay in the list. The panel skips tool and non-activating windows even if they request a taskbar button. An owned window still needs `WS_EX_APPWINDOW` to appear separately. Pins remain available when no windows qualify.
 - Start, Search and the tray arrow request Windows shortcuts. Sound, network, battery and settings open Windows settings pages. The tray arrow focuses the existing notification area. Custom keyboard mappings may intercept shortcuts.
 - Edit `config/panel.json` while closed. WidthDip accepts 48–56, TopInsetPx accepts 0–256 physical pixels, Monitors accepts "all" or "primary", Search accepts "windows", "raycast" or "off", and HideOnFullscreen is a boolean. Raycast uses the packaged app ID recorded in the handover notes.
 

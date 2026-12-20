@@ -84,8 +84,10 @@ ekran değerleri kullanıldı.
 ### Dikey masaüstü paneli (isteğe bağlı)
 
 Windows 11 x64'te `modules\desktop-ui\Preview.bat` dosyasına çift tıkla. Panel kurucudan
-bağımsız çalışır ve yönetici izni istemez. Açık uygulamalar solda görünür. Bir uygulamayı
-sabitlemek için simgesine sağ tıkla, sırasını değiştirmek için başka bir sabit simgenin üzerine sürükle.
+bağımsız çalışır ve yönetici izni istemez. Soldaki panel açık ve simge durumuna küçültülmüş
+pencereleri gösterir. Araç pencerelerini ve tıklandığında odak almayan yardımcı pencereleri
+listeden çıkarır. Sabitlediğin uygulamalar kapalıyken de görünür. Bir uygulamayı sabitlemek
+için simgesine sağ tıkla, sırasını değiştirmek için başka bir sabit simgenin üzerine sürükle.
 
 Varsayılan ayarla büyütülen pencereler panelin sağından başlar. Elle taşıdığın pencereler
 panelle örtüşebilir. En alttaki **… → Exit panel** ile tüm panelleri kapatıp ayrılan alanı

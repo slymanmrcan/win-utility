@@ -13,6 +13,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   corrections, with links from the README and labels for each report type.
 - A project-specific pull request template, contribution guide and security reporting instructions.
 
+### Fixed
+
+- The desktop panel filters out tools and non-activating windows that request a taskbar
+  button, including the Raycast background helper.
+
 ## [1.1.0] - 2026-12-21
 
 ### Added
