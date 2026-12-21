@@ -27,7 +27,7 @@ Shared task board. Rules for using it are in `AGENTS.md`.
 
 | ID | Description | Agent | Branch | Affected Modules | Status |
 |---|---|---|---|---|---|
-| — | No task awaiting review. | — | — | — | — |
+| CX-014 | [Shortcuts](modules/shortcuts/README.md) adds an opt-in [home action](docs/ui.md#shortcuts) for per-application Win+C/V/X/A with AutoHotkey v2 and an optional sign-in link, off by default. Covers the clipboard part of CL-010. No installer options, worker state or panel changes. Windows PowerShell 5.1 tests cover the EXE, isolated links, rollback and profile reload. AutoHotkey 2.0.33 passed syntax, app scope, single-instance replacement and empty-selection checks in temporary folders. Physical key presses, real sign-in and elevated apps remain unverified. | Codex | `codex/shortcut-profiles` | Pruva, shortcuts, build | Ready for review |
 
 ## Completed
 

@@ -1,0 +1,196 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Runtime.InteropServices;
+using System.Text;
+
+namespace Pruva
+{
+    public sealed class ShortcutProfile
+    {
+        private const string Header = "; Pruva shortcuts v1";
+        private const string ExternalHeader = Header + " external";
+        private readonly string folder, list, script, link, engine;
+        private readonly Action<ProcessStartInfo> launch;
+        private string snapshot;
+        public bool External { get; private set; }
+        public bool Startup { get; private set; }
+        public bool Installed { get { return File.Exists(engine); } }
+        public string[] Apps { get; private set; }
+
+        internal static ShortcutProfile Open(string root)
+        {
+            string local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            string[] candidates = {
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), @"AutoHotkey\v2\AutoHotkey64.exe"),
+                Path.Combine(local, @"Programs\AutoHotkey\v2\AutoHotkey64.exe")
+            };
+            return new ShortcutProfile(Path.Combine(root, "Shortcuts"),
+                Environment.GetFolderPath(Environment.SpecialFolder.Startup),
+                candidates.FirstOrDefault(File.Exists) ?? candidates[0], Start);
+        }
+
+        // The test harness supplies isolated directories and a recording launch action.
+        public ShortcutProfile(string directory, string startupFolder, string executable, Action<ProcessStartInfo> start)
+        {
+            if (String.IsNullOrEmpty(startupFolder) || !Path.IsPathRooted(startupFolder))
+                throw new IOException("Windows başlangıç klasörü bulunamadı.");
+            folder = directory;
+            list = Path.Combine(folder, "apps.txt");
+            script = Path.Combine(folder, "Pruva.ahk");
+            engine = executable;
+            launch = start;
+            link = Path.Combine(startupFolder, "Pruva - Kısayollar.lnk");
+            snapshot = ReadList();
+            Apps = new string[0];
+            if (snapshot != null)
+            {
+                string[] lines = snapshot.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+                if (lines.Length == 0 || (lines[0] != Header && lines[0] != ExternalHeader))
+                    throw new IOException("Uygulama listesi tanınmadı. Dosya korunuyor.\n" + list);
+                External = lines[0] == ExternalHeader;
+                Apps = Validate(lines.Skip(1));
+            }
+            Startup = !External && OwnLink();
+        }
+
+        private static string[] Validate(IEnumerable<string> names)
+        {
+            foreach (string name in names)
+                if (String.IsNullOrWhiteSpace(name) || name.Length <= 4 || name.Length > 255 ||
+                    name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 ||
+                    !name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
+                    throw new ArgumentException("Bir uygulamanın .exe dosyasını seç.");
+            return names.Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(n => n, StringComparer.OrdinalIgnoreCase).ToArray();
+        }
+
+        private static void CheckPath(string path)
+        {
+            if ((File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0)
+                throw new IOException("Bağlantı olan bir dosya veya klasör kullanılamaz.\n" + path);
+        }
+
+        private string ReadList()
+        {
+            if (!File.Exists(list)) return null;
+            CheckPath(list);
+            return File.ReadAllText(list, Encoding.UTF8);
+        }
+
+        private static void WriteNew(string file, string text)
+        {
+            using (var stream = new FileStream(file, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+            using (var writer = new StreamWriter(stream, new UTF8Encoding(true)))
+                writer.Write(text);
+        }
+
+        private void PrepareScript()
+        {
+            string source;
+            using (var reader = new StreamReader(typeof(ShortcutProfile).Assembly.GetManifestResourceStream("Pruva.ahk")))
+                source = reader.ReadToEnd();
+            if (!File.Exists(script)) WriteNew(script, source);
+            CheckPath(script);
+            if (File.ReadAllText(script) != source)
+                throw new IOException("Kısayol betiği değiştirilmiş. Dosyayı yedekleyip klasörden taşı ve tekrar dene.\n" + script);
+        }
+
+        private string Arguments { get { return "\"" + script + "\""; } }
+
+        // Only manage the one link that points at this profile and its interpreter.
+        private bool OwnLink(bool create = false)
+        {
+            if (!File.Exists(link) && !create) return false;
+            if (File.Exists(link)) CheckPath(link);
+            dynamic shell = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell", true));
+            dynamic shortcut = null;
+            try
+            {
+                shortcut = shell.CreateShortcut(link);
+                if (create && !File.Exists(link))
+                {
+                    shortcut.TargetPath = engine;
+                    shortcut.Arguments = Arguments;
+                    shortcut.WorkingDirectory = folder;
+                    shortcut.Description = "Pruva | Win+C, V, X, A";
+                    shortcut.Save();
+                }
+                if (!String.Equals((string)shortcut.TargetPath, engine, StringComparison.OrdinalIgnoreCase) ||
+                    !String.Equals((string)shortcut.Arguments, Arguments, StringComparison.OrdinalIgnoreCase))
+                    throw new IOException("Aynı adlı başlangıç bağlantısı farklı bir hedefe ait. Dosya korunuyor.\n" + link);
+                return true;
+            }
+            finally
+            {
+                if (shortcut != null) Marshal.ReleaseComObject(shortcut);
+                Marshal.ReleaseComObject(shell);
+            }
+        }
+
+        private static void Start(ProcessStartInfo command)
+        {
+            using (var process = Process.Start(command))
+                if (process.WaitForExit(350) && process.ExitCode != 0)
+                    throw new InvalidOperationException("AutoHotkey başlatılamadı. AutoHotkey v2 kurulumunu kontrol et.");
+        }
+
+        private void Store(string data)
+        {
+            if (data == snapshot) return;
+            string temp = Path.Combine(folder, Guid.NewGuid().ToString("N") + ".tmp");
+            WriteNew(temp, data);
+            try
+            {
+                if (snapshot == null) File.Move(temp, list);
+                else File.Replace(temp, list, null);
+                snapshot = data;
+            }
+            finally { if (File.Exists(temp)) File.Delete(temp); }
+        }
+
+        public void Apply(string[] selected, bool startAtLogon)
+        {
+            string[] names = Validate(selected);
+            if (startAtLogon && (External || names.Length == 0))
+                throw new InvalidOperationException("Başlangıç için en az bir uygulama seç.");
+            if (!External && !Installed && names.Length != 0)
+                throw new InvalidOperationException("Önce AutoHotkey v2 kur.");
+            if (Directory.Exists(Path.GetDirectoryName(folder))) CheckPath(Path.GetDirectoryName(folder));
+            Directory.CreateDirectory(folder);
+            CheckPath(folder);
+            if (snapshot != ReadList() || (!External && Startup != OwnLink()))
+                throw new IOException("Ayarlar değişmiş. Kısayollar ekranını kapatıp yeniden aç.");
+
+            bool run = !External && Installed && (names.Length != 0 || File.Exists(script));
+            if (run) PrepareScript();
+            string data = (External ? ExternalHeader : Header) + "\n" + String.Concat(names.Select(n => n + "\n"));
+            string previous = snapshot;
+            Store(data);
+            // An empty list replaces the running single instance with one that exits.
+            try
+            {
+                if (run) launch(new ProcessStartInfo(engine, Arguments) {
+                    WorkingDirectory = folder, UseShellExecute = false, CreateNoWindow = true
+                });
+            }
+            catch
+            {
+                if (previous != data && ReadList() == data)
+                {
+                    if (previous != null) Store(previous);
+                    else { File.Delete(list); snapshot = null; }
+                }
+                throw;
+            }
+            Apps = names;
+            if (startAtLogon != Startup)
+            {
+                if (startAtLogon) OwnLink(true);
+                else if (OwnLink()) File.Delete(link);
+                Startup = startAtLogon;
+            }
+        }
+    }
+}

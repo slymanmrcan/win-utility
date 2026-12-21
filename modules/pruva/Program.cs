@@ -22,7 +22,7 @@ using System.Windows.Forms;
 
 namespace Pruva
 {
-    // Single-file distribution. Only the ordinary user panel tools need files on disk.
+    // Single-file distribution. Only ordinary user tools need files on disk.
     public static class Package
     {
         private static readonly Assembly App = typeof(Package).Assembly;
@@ -164,8 +164,14 @@ namespace Pruva
                 });
                 return;
             }
-            if (Elevated) throw new InvalidOperationException("Paneller için Pruva'yı yönetici izni olmadan aç.");
+            if (Elevated) throw new InvalidOperationException("Bu araç için Pruva'yı yönetici izni olmadan aç.");
             var root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Pruva");
+            if (tool == "shortcuts")
+            {
+                using (var form = new ShortcutForm(ShortcutProfile.Open(root)))
+                    form.ShowDialog(Form.ActiveForm);
+                return;
+            }
             using (Process.Start(Package.PanelCommand(tool, Package.PreparePanels(root)))) { }
         }
 

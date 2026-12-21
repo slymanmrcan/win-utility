@@ -1,6 +1,6 @@
 # Pruva UI
 
-The [single-file launcher](../modules/pruva/README.md) has four keyboard-accessible
+The [single-file launcher](../modules/pruva/README.md) has five keyboard-accessible
 actions. Only setup opens the elevated installer. Both delivery formats use the same
 WinForms view. The native host supplies its icon and catalogs in `$PruvaData`.
 
@@ -8,6 +8,13 @@ Codex maintains the installer screens and the standalone desktop panel. The two 
 different jobs. A person preparing a PC needs to see what will change and how to recover.
 A person using the PC every day needs quick access to windows without losing screen space
 or interrupting a game.
+
+## Shortcuts
+
+CX-014 opens [Kısayollar](../modules/shortcuts/README.md) directly from the home window.
+The dialog shows four fixed mappings, an application checklist and an opt-in login
+checkbox. Only Apply saves a selection. Closing it discards pending edits. The dialog
+does not start setup or share the installer selection or worker state.
 
 ## Installer
 

@@ -18,6 +18,9 @@ are needed. The in-box compiler builds the EXE as part of
 - **Sol panel** and **Ekran parlaklığı** open the bundled panels individually.
   These actions and the desktop layout refuse an elevated home window.
   Exiting the home window leaves the tools running until you close them.
+- **Kısayollar** opens the [per-app shortcut manager](../shortcuts/README.md)
+  as a regular user. It uses the optional AutoHotkey v2 installation. Applying
+  a profile does not require panel files, YASB or elevation.
 
 Panel actions materialize six files under
 `%LOCALAPPDATA%\Pruva\<version>-<package ID>\`. Paths are fixed. Each launch

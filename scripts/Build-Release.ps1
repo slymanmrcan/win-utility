@@ -11,6 +11,7 @@ if ($PSVersionTable.PSEdition -ne 'Desktop' -or ![Environment]::Is64BitProcess) 
 $root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
 $screenshots = @(
     'docs/screenshots/pruva.png',
+    'docs/screenshots/shortcuts.png',
     'docs/screenshots/installer.png',
     'docs/screenshots/desktop-panel.png',
     'docs/screenshots/monitor-panel.png'
@@ -132,6 +133,8 @@ function New-PruvaExecutable([string]$Tag) {
         '/win32icon:modules\pruva\Pruva.ico', '/resource:modules\pruva\Pruva.ico,Pruva.ico',
         "/resource:$zip,Pruva.zip", "/r:$engine",
         '/r:System.dll,System.Core.dll,System.Drawing.dll,System.Windows.Forms.dll,System.IO.Compression.dll',
+        '/r:Microsoft.CSharp.dll', '/resource:modules\shortcuts\Pruva.ahk,Pruva.ahk',
+        'modules\shortcuts\ShortcutForm.cs', 'modules\shortcuts\ShortcutProfile.cs',
         'modules\pruva\Program.cs', 'modules\pruva\Home.cs', 'tmp\PruvaVersion.cs'
     )
     Invoke-CheckedProgram 'powershell.exe' @('-NoProfile', '-NonInteractive', '-STA', '-ExecutionPolicy', 'Bypass',

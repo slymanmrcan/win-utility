@@ -33,9 +33,9 @@ namespace Pruva
             using (var g = CreateGraphics())
             {
                 var area = Screen.FromPoint(Cursor.Position).WorkingArea;
-                scale = Math.Min(g.DpiX / 96f, Math.Min((area.Height - 76) / 526f, (area.Width - 36) / 506f));
+                scale = Math.Min(g.DpiX / 96f, Math.Min((area.Height - 76) / 617f, (area.Width - 36) / 506f));
             }
-            ClientSize = new Size(Dip(506), Dip(526));
+            ClientSize = new Size(Dip(506), Dip(617));
             int dark = 1;
             DwmSetWindowAttribute(Handle, 20, ref dark, 4);
             mark = Package.GetIcon(64);
@@ -49,6 +49,7 @@ namespace Pruva
             AddTool("layout", "Masaüstü düzeni", "YASB üst çubuğu ve sol panel", "\uE770", Color.FromArgb(105, 224, 203));
             AddTool("dock", "Sol panel", "Açık pencereler ve sabitlenen uygulamalar", "\uE8A9", Color.FromArgb(186, 163, 254));
             AddTool("monitor", "Ekran parlaklığı", "Her ekranın ışığını ayrı ayarla", "\uE706", Color.FromArgb(255, 205, 111));
+            AddTool("shortcuts", "Kısayollar", "Win+C, V, X ve A için uygulamaları seç", "\uE765", Color.FromArgb(255, 159, 183));
         }
 
         private int Dip(float pixels) { return (int)Math.Round(scale * pixels); }
@@ -97,8 +98,8 @@ namespace Pruva
             g.DrawIcon(mark, new Rectangle(Dip(25), Dip(25), Dip(62), Dip(62)));
             LabelAt(g, "Pruva", title, TextColor, 101, 18, 140, 46);
             LabelAt(g, "Windows 11 araçları", body, Muted, 103, 61, 185, 24);
-            LabelAt(g, "Yalnızca kurulum ve bakım yönetici izni ister.", tiny, Muted, 28, 474, 360, 32);
-            LabelAt(g, "v" + Package.Version, tiny, Blue, 411, 474, 74, 32, true);
+            LabelAt(g, "Yalnızca kurulum ve bakım yönetici izni ister.", tiny, Muted, 28, 565, 360, 32);
+            LabelAt(g, "v" + Package.Version, tiny, Blue, 411, 565, 74, 32, true);
         }
 
         private void AddTool(string name, string caption, string detail, string glyph, Color accent)

@@ -19,14 +19,16 @@ launcher and the [YASB profile](../modules/desktop-layout/README.md). Live insta
 writes, startup changes and AppBar registration are outside this workflow. A fixed list
 of runtime files goes into the ZIP. Every entry is compared to its input before the script
 writes the SHA-256 file. The handover note stays in Git and is excluded from archives.
-The build compiles [Pruva.exe](../modules/pruva/README.md) with the verified ZIP and
-multi-size icon as resources. Its version comes from `$Surum`. The EXE test reads a copy
+The build compiles [Pruva.exe](../modules/pruva/README.md) with the verified ZIP,
+multi-size icon and [shortcut script](../modules/shortcuts/README.md) as resources.
+The EXE test simulates profile launches and uses a temporary folder for login links.
+Its version comes from `$Surum`. The EXE test reads a copy
 in isolation, exercises the embedded view with sample data and uses temporary panel files.
 The executables are unsigned. Check each download against the SHA-256 file from the same build.
 
 ## README screenshots
 
-Keep the four images in `docs/screenshots/` so the README also works in the Windows ZIP.
+Keep the five images in `docs/screenshots/` so the README also works in the Windows ZIP.
 When the UI changes, run the build above and inspect these sample renders before copying
 them. Check for personal information and local paths. Never use live monitor probe output
 or a screenshot of a personal desktop.
@@ -34,12 +36,13 @@ or a screenshot of a personal desktop.
 | Sample render after a normal build | Published filename |
 |---|---|
 | `tmp/PruvaHome.png` | `pruva.png` |
+| `tmp/PruvaShortcuts.png` | `shortcuts.png` |
 | `tmp/embedded/Installer.png` | `installer.png` |
 | `modules/desktop-ui/bin/PanelSample.png` | `desktop-panel.png` |
 | `modules/monitor-panel/bin/Preview.png` | `monitor-panel.png` |
 
 Rebuild the package after replacing an image. The script verifies the tracked PNG
-signatures and compares all four archived files against the checked-in samples.
+signatures and compares all five archived files against the checked-in samples.
 
 ## Publish
 

@@ -14,21 +14,22 @@
 <p align="center">
   <a href="https://github.com/slymanmrcan/win-utility/releases/latest"><strong>Windows için indir</strong></a>
   · <a href="#kullanım">Kurulum</a>
+  · <a href="#kısayollar">Kısayollar</a>
   · <a href="#masaüstü-panelleri">Paneller</a>
   · <a href="#geri-alma">Geri alma</a>
   · <a href="https://github.com/slymanmrcan/win-utility/issues/new/choose">Geri bildirim</a>
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/pruva.png" width="506" alt="Pruva ana ekranında kurulum, masaüstü düzeni, sol panel ve ekran parlaklığı">
+  <img src="docs/screenshots/pruva.png" width="506" alt="Pruva ana ekranında kurulum, masaüstü düzeni, sol panel, ekran parlaklığı ve kısayollar">
 </p>
 
 ## İndir
 
 [Sürümler](https://github.com/slymanmrcan/win-utility/releases/latest) sayfasında **Pruva.exe**
 bulunan paketlerde yalnızca bu dosyayı indirip çift tıklaman yeterli. Ana ekran normal kullanıcı
-olarak açılır. **Kurulum ve bakım** yönetici izni ister. **Masaüstü düzeni**, **Sol panel** ve
-**Ekran parlaklığı** için Pruva'yı yönetici olarak çalıştırma.
+olarak açılır. Yalnızca **Kurulum ve bakım** yönetici izni ister. Diğer araçlar için
+Pruva'yı yönetici olarak çalıştırma.
 
 Uygulama listelerini düzenlemek istiyorsan veya eski bir sürüm kullanıyorsan adı
 `windows-x64.zip` ile biten paketi indir, tamamını klasöre çıkar ve `Baslat.bat` dosyasını aç.
@@ -81,6 +82,31 @@ Kaynak kodu indirdiysen yalnızca görünümü denemek için proje klasöründe 
 **Önizleme** başlıklı pencerede cihaz bilgileri örnektir. **Başlat** örnek günlük gösterir,
 **Geri dön** seçimlere döner. Kurulum, kaldırma ve yeniden başlatma işlemleri çalışmaz.
 
+## Kısayollar
+
+`Pruva.exe` ana ekranındaki **Kısayollar**, seçtiğin uygulamalarda **Win+C** ile kopyalar,
+**Win+V** ile yapıştırır, **Win+X** ile keser ve **Win+A** ile tümünü seçer.
+Bu pencerelerde Win+V pano geçmişini açmaz. Tam ekranda eşlemeler devre dışıdır.
+
+<p align="center">
+  <img src="docs/screenshots/shortcuts.png" width="582" alt="Kısayollar ekranında örnek uygulama seçimleri ve kapalı başlangıç seçeneği">
+</p>
+
+1. **AutoHotkey v2** kurulu değilse **Kurulum ve bakım → Uygulama kur** bölümünde
+   **Hiçbiri**’ne bas, yalnızca **AutoHotkey v2**’yi seç ve **Bu sekmeyi incele** ile devam et.
+   Ardından ana menüye dön. ZIP sürümündeki kurulum tek başına kısayol tanımlamaz.
+2. **Kısayollar**’ı aç. İlk kullanımda liste işaretsiz gelir. Örneğin **Epic Games Launcher**’ı
+   işaretle. Bu seçim Epic oyunlarını kapsamaz. **+ Uygulama ekle** ile başka bir
+   programın `.exe` dosyasını seçebilirsin. Aynı dosya adını kullanan tüm uygulamalar eşleşir.
+3. Sonraki oturumlarda da etkin olsun istiyorsan **Windows açılınca çalıştır**’ı işaretle.
+   Varsayılanı kapalıdır. **Uygula** seçimlerini kaydeder ve profili hemen çalıştırır.
+   Pruva'yı kapatabilirsin. Başlangıç kapalıysa yeni oturumda tekrar **Uygula**’ya bas.
+
+**Kapatmak için** **Seçimi temizle → Uygula** ile Pruva profilini ve kendi başlangıç
+bağlantısını kapat. Yalnızca otomatik başlamayı kapatmak için başlangıç işaretini kaldırıp
+**Uygula**’ya bas. Profil dosyaları `%LOCALAPPDATA%\Pruva\Shortcuts` altında kalır.
+Mevcut kişisel AutoHotkey betiğin bağımsızdır. Aynı tuşları iki profilde birden etkinleştirme.
+
 ## Masaüstü panelleri
 
 ### Hazır masaüstü düzeni
@@ -102,7 +128,7 @@ görünür. Güneş simgesi monitör panelini açar. Soldaki panelin büyüteci 
 onu, yoksa paketle gelen ayarlarda Windows aramasını açar.
 
 İki panelden çıkmak için sol panelde **… → Exit panel** seç ve sistem tepsisinden
-YASB'yi kapat. Hazır düzen ayrı bir YASB profili kullanır. Pruva otomatik başlatma
+YASB'yi kapat. Hazır düzen ayrı bir YASB profili kullanır. Masaüstü düzeni otomatik başlatma
 eklemez, görev çubuğunu gizlemez, kişisel kısayollarını veya sabitlediğin uygulamaları
 başka bilgisayara taşımaz. AutoHotkey'i ayrıca seçmek yalnızca programı kurar.
 
