@@ -30,7 +30,7 @@
 derlenmiş olarak gelir. Kurucuyu çalıştırmadan da panelleri açabilirsin.
 
 İndirmeyi doğrulamak için aynı sürümdeki `.sha256` dosyasını da indir. PowerShell'de
-`Get-FileHash .\Win11-Kit-v1.1.0-windows-x64.zip -Algorithm SHA256` komutunun verdiği değeri
+`Get-FileHash .\Win11-Kit-v1.2.0-windows-x64.zip -Algorithm SHA256` komutunun verdiği değeri
 dosyadaki ilk değerle karşılaştır. Başka bir sürüm için dosya adını değiştir.
 
 ## Ne yapar
@@ -76,8 +76,8 @@ Kaynak kodu indirdiysen yalnızca görünümü denemek için proje klasöründe 
 
 ### Hazır masaüstü düzeni
 
-Bu özellik için içinde `Masaustu.bat` bulunan güncel paketi kullan. İlk yayımlanan
-`v1.1.0` ZIP'inde bu dosya yok. Klasörün tamamını kendi bilgisayarında sakla.
+Hazır düzen `v1.2.0` ile geldi. `Masaustu.bat` dosyasının çalışması için ZIP'ten
+çıkardığın klasörün tamamını bilgisayarında sakla.
 
 1. İnternete bağlan ve `Baslat.bat` dosyasını aç. **Uygulama kur → Masaüstü düzeni**
    altında **Yalnızca düzen**, tüm bölümlerdeki seçimleri temizleyip sadece **Raycast**

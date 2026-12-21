@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-21
+
 ### Added
 
 - 22 optional app cards, including Raycast via the Microsoft Store source and YASB
@@ -27,7 +29,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   command restores a delayed automatic start and starts a service that was running.
 - The repair option checks the exit codes of `DISM /RestoreHealth` and `sfc /scannow`, and
   DISM's "restart required" code no longer counts as an error.
-
 - The desktop panel filters out tools and non-activating windows that request a taskbar
   button, including the Raycast background helper.
 

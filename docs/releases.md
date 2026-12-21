@@ -45,7 +45,7 @@ signatures and compares all three archived files against the checked-in samples.
 2. Push the branch and wait for the Windows job. Follow the approval rules in
    [AGENTS.md](../AGENTS.md) to merge and push the tested commit to `main`.
 3. With release approval, create an annotated tag matching the installer version
-   (for example `v1.1.0`) at the current `origin/main` commit. Push that one tag.
+   (for example `v1.2.0`) at the current `origin/main` commit. Push that one tag.
 4. Check the release and download both assets. Verify the ZIP digest with
    `Get-FileHash -Algorithm SHA256`. Never move a published tag to replace its assets.
 
