@@ -13,7 +13,7 @@
     runspace'te ($IsciKodu) yapılır, pencere donmasın diye. İkisi $Sync tablosu üzerinden konuşur.
 #>
 
-$Surum = '1.3.1'
+$Surum = '1.4.0'
 $ErrorActionPreference = 'Continue'
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing

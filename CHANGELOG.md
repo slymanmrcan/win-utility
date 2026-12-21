@@ -5,11 +5,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-21
+
 ### Added
 
 - The Pruva home window now offers per-application Win+C, Win+V, Win+X and Win+A
   mappings with AutoHotkey v2. Application selection and sign-in startup are opt-in.
   Clearing the list and applying stops the profile and removes its own login link.
+- A linked personal profile can use the same application list while keeping its
+  own startup entry and running a single AutoHotkey instance.
 
 ## [1.3.1] - 2026-12-21
 

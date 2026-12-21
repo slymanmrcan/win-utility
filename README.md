@@ -84,7 +84,8 @@ Kaynak kodu indirdiysen yalnızca görünümü denemek için proje klasöründe 
 
 ## Kısayollar
 
-`Pruva.exe` ana ekranındaki **Kısayollar**, seçtiğin uygulamalarda **Win+C** ile kopyalar,
+v1.4.0 ile gelen **Kısayollar** ekranını `Pruva.exe` ana menüsünden açabilirsin.
+Seçtiğin uygulamalarda **Win+C** ile kopyalar,
 **Win+V** ile yapıştırır, **Win+X** ile keser ve **Win+A** ile tümünü seçer.
 Bu pencerelerde Win+V pano geçmişini açmaz. Tam ekranda eşlemeler devre dışıdır.
 

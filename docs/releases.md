@@ -51,9 +51,11 @@ signatures and compares all five archived files against the checked-in samples.
 2. Push the branch and wait for the Windows job. Follow the approval rules in
    [AGENTS.md](../AGENTS.md) to merge and push the tested commit to `main`.
 3. With release approval, create an annotated tag matching the installer version
-   (for example `v1.3.0`) at the current `origin/main` commit. Push that one tag.
+   (for example `v1.4.0`) at the current `origin/main` commit. Push that one tag.
 4. Download the EXE, ZIP and both checksum files. Verify both digests with
    `Get-FileHash -Algorithm SHA256`. Never move a published tag to replace its assets.
+   For v1.4.0, check that the downloaded EXE has the fifth home action and the
+   embedded shortcut script. The editable ZIP only includes the installer and panels.
 
 Branch pushes, pull requests to main and manual runs only build and upload an artifact.
 A matching version tag triggers a separate publish job with write permission. It validates

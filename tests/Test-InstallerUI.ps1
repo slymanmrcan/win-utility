@@ -23,7 +23,7 @@ $functions = $ast.FindAll({ param($n)
 }, $true)
 if ($functions.Count -ne $include.Count) { throw 'Review the view function list.' }
 foreach ($function in $functions) { . ([scriptblock]::Create($function.Extent.Text)) }
-$Surum = '1.3.1'
+$Surum = '1.4.0'
 $Sistem = [pscustomobject]@{
     Windows = 'Windows 11 Pro'; Islemci = 'AMD Ryzen 5 5500U'; Dizustu = $true
     RamGB = 32; DiskTuru = 'SSD'; BosGB = 36
