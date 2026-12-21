@@ -72,7 +72,7 @@ The worker runs selected options in this order.
 | Windows Update önbelleğini temizle | on | Stops `wuauserv` and `bits`, empties `SoftwareDistribution\Download`, starts both again, clears the Delivery Optimization cache. |
 | Geri Dönüşüm Kutusunu boşalt | off | Empties the Recycle Bin. |
 | Windows bileşen deposunu küçült (DISM) | off | `DISM /StartComponentCleanup`. |
-| Bozuk sistem dosyalarını onar (DISM + SFC) | off | `DISM /RestoreHealth`, then `sfc /scannow`. |
+| Bozuk sistem dosyalarını onar (DISM + SFC) | off | `DISM /RestoreHealth`, then `sfc /scannow`, also when DISM failed. |
 | Bitince Görev Yöneticisi'nde "Başlangıç" sekmesini aç | on | Opens Task Manager on the Startup tab. |
 
 ## Run order
@@ -107,16 +107,43 @@ in its own runspace. The worker then:
 | Situation | Window and log | Counted in `HataSayisi` |
 |---|---|---|
 | An option's script block throws | `[HATA] <ad>: <message>` | yes |
-| `Set-Reg` cannot write a value | `[!]` warning; the option still ends with `[OK]` | no |
-| `Disable-Servis` cannot stop or disable a service | nothing: errors are silenced and the log reports `Disabled / Stopped` | no |
-| A scheduled task cannot be disabled | log-only `!` line | no |
+| `Set-Reg` cannot write a value | `[!]` with the value and the reason. The option's other values are still written, then the option ends with `[HATA] <ad>: N adım yapılamadı (uyarılara bak)` instead of `[OK]`. | yes, once per option |
+| `Disable-Servis` cannot set the start type to Disabled | `[!]` with the reason; the service is not stopped and no `~` line is logged. The option ends with `[HATA]`. | yes, once per option |
+| `Disable-Servis` disabled the service but cannot stop it now | `[!]`: the service does not start again after a restart. The `~` line shows the state Windows reports, such as `Disabled / Running`. The option ends with `[OK]`. | no: the setting that lasts is in place |
+| A scheduled task cannot be disabled | `[!]` with the task and the reason; the option ends with `[HATA]` | yes, once per option |
+| The Game Bar link fix of a removal cannot write a value | `[!]` per value, then `[HATA] <ad>: tamamen kaldırılamadı` | yes |
 | An Appx package cannot be removed | warning per package, then `[HATA] <ad>: tamamen kaldırılamadı` | yes |
 | winget exit code | `Get-WingetSonuc`: success, "already installed" and "no update" are `[OK]`; "reboot required" is `[OK]` and sets `YenidenBaslat`; anything else is `[HATA]` with the hex code | yes, for failures |
 | winget is missing | one `[HATA]` per lookup; opens the Store page for App Installer; installs are skipped | yes |
-| `DISM /RestoreHealth` or `sfc` fails | nothing: their exit codes are not checked | no |
+| DISM exit code (`/StartComponentCleanup`, `/RestoreHealth`) | `Get-DismSonuc`: 0 is `[OK]`; 3010 is `[OK]` and sets `YenidenBaslat`; anything else is `[HATA]` with the hex code and the path of `dism.log` | yes, for failures |
+| `sfc /scannow` exit code | 0 is `[OK]`; any other code is `[HATA]` with the code and the path of `CBS.log`. SFC runs even after a DISM failure, and one `[HATA]` line names both. Microsoft documents no other SFC codes, so a successful repair may also show as `[HATA]` *(unverified)*. | yes |
+| Temporary files, Windows Update cache, Recycle Bin | best effort: locked files and service stop or start failures are skipped silently, and the option ends with `[OK]` | no |
 | Unexpected exception in the worker | `[HATA] Beklenmeyen hata: …` | yes |
 
-The rows that are not counted are tracked as KI-007 in [the task board](../TASKS.md).
+A failed sub-step counts once for its option, however many values failed, so `HataSayisi`
+stays a count of options. The summary's restart line covers DISM as well as installs:
+`Bazı işlemler yeniden başlatınca tamamlanacak.` Until KI-007 was fixed, the `Set-Reg`, service,
+scheduled task, DISM `/RestoreHealth` and SFC failures were not counted, and DISM 3010 counted
+as an error. The cleanup rows that are still not counted are best effort on purpose.
+
+[`tests/Test-FailureReporting.ps1`](../tests/Test-FailureReporting.ps1) loads `Invoke-Ayarlar`,
+`Invoke-Kaldirma`, the helpers they call and both DISM options, and replaces every registry,
+service, scheduled task, Appx, DISM and SFC command with an in-memory mock. It rewrites
+`Dism.exe` and `sfc.exe` to the mocks before loading, so neither program can run, and refuses
+to run if the code calls a command it does not mock. Its 23 scenarios cover:
+
+- registry writes that succeed, are denied or are already set, and a failed option that does
+  not mark the next one;
+- services with delayed, plain automatic and manual start, a start type that cannot change, a
+  service that cannot be stopped, one that is already off and one that does not exist;
+- a scheduled task that can and cannot be disabled;
+- DISM `/RestoreHealth` with SFC: success, restart, a DISM failure, an SFC failure and both;
+- DISM `/StartComponentCleanup`: success, restart and failure;
+- the Game Bar link fix during a removal, written and denied.
+
+Each scenario checks the window lines by kind, the errors counted, the `Degisen` and `Ayni`
+counters, `YenidenBaslat`, the log lines and undo commands, and the order of the service and
+program calls.
 
 If the window is closed during a run, the user confirms, then `[Environment]::Exit(0)` ends the
 process and the worker at once. No cleanup or `finally` block runs.
@@ -249,7 +276,9 @@ Windows PowerShell 5.1 (CL-011). Live restore point creation remains unverified.
 | `~` | changed: `old [type] -> new [type]`, or a service, task, power plan or hibernation state with an undo command |
 | `+` | did not exist before; delete it to undo |
 | `.` | the scheduled task does not exist on this system |
-| `!` | the scheduled task could not be disabled |
+
+A value, service or scheduled task that could not be changed appears as a `[!]` line, with the
+reason, in both the window and the log.
 
 The summary counts changed and already-set values from `Set-Reg`, `Disable-Servis`,
 `Disable-Gorev` and the hibernation option. The power plan, removals, installs and cleanup are
@@ -263,7 +292,7 @@ not counted.
 | Registry value, `~` line | Write the old value and type back (`regedit` or `Set-ItemProperty`). | |
 | Registry value, `+` line | Delete the value. | A key that `Set-Reg` created stays, empty. |
 | Classic context menu | Delete the `{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}` key, then restart Explorer. | Deleting only the value the log names may not be enough *(unverified)*. |
-| Service | Run the `Set-Service` command from the log, then `Start-Service`. | Windows PowerShell 5.1 reports delayed automatic start as `Automatic`, so the command restores plain automatic start; `sc.exe config <name> start= delayed-auto` restores the delay. `WSearch` is usually delayed *(unverified)*. |
+| Service | Run the command from the `~` line. It restores the start type and, if the service was running, starts it with `Start-Service`. | Windows PowerShell 5.1 reports a delayed automatic start as `Automatic`. The worker reads `DelayedAutostart` from the service's registry key, logs `Automatic (Delayed Start)` and writes `sc.exe config <name> start= delayed-auto` as the undo command. `WSearch` is usually delayed *(unverified)*. |
 | Scheduled task | Run the `Enable-ScheduledTask` command from the log. | |
 | Power plan | `powercfg /setactive <GUID>` from the "Önceki etkin güç planı" line. | The "Win11 Kit Performans" plan stays; `powercfg /delete <GUID>` removes it. |
 | Hibernation | `powercfg /hibernate on` | |
@@ -282,6 +311,9 @@ not counted.
 - The form's cancel text `Durduruldu. Hiçbir şey değiştirilmedi.` has the problem the worker's
   text had (finding 5): System Protection may have been turned on.
 - The worker's summary already shows the `rstrui` hint only after a verified point.
+- The KI-007 fix (CL-013) changes no `$Sync` field or event kind. The same run can now report a
+  higher `HataSayisi`, more `uyari` lines appear inside the speed-up and cleanup sections, and
+  `YenidenBaslat` can also come from DISM. The form needs no change.
 
 ## Pending Windows checks
 
@@ -292,6 +324,12 @@ These checks passed on Windows before the public release and run again in CI.
 - `powershell -NoProfile -File modules\desktop-ui\tests\Test-Defaults.ps1` still passes.
 - `powershell -NoProfile -File tests\Test-InstallerUI.ps1` still passes (it parses the edited
   installer).
+
+Not run yet (CL-014). `scripts\Build-Release.ps1` and CI now include the first check.
+
+- `powershell -NoProfile -File tests\Test-FailureReporting.ps1` runs, refuses nothing and
+  reports 23 passed.
+- The three checks above still pass on the KI-007 commit.
 
 They need a real run and the user's explicit approval:
 
@@ -305,4 +343,9 @@ They need a real run and the user's explicit approval:
 - System Protection off before a run that the user cancels: is it on afterwards?
 - System Restore turned off by policy: does `Enable-ComputerRestore` throw?
 - A desktop with a UPS: does `Win32_Battery` mark it as a laptop?
-- After disabling and undoing `WSearch`: is the start type still delayed?
+- `WSearch` with a delayed start: the log shows `Automatic (Delayed Start)`, and after the undo
+  command from the log the start type is delayed again.
+- `sfc /scannow` exit code on a healthy system (0?) and after it repaired files: does a
+  successful repair return a non-zero code, which the option would show as `[HATA]`?
+- `DISM /RestoreHealth` without a repair source returns a non-zero code such as `0x800F081F`,
+  the option shows `[HATA]` with that code, and SFC still runs.

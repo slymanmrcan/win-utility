@@ -12,8 +12,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Turkish GitHub forms for bugs, feature requests, questions and documentation
   corrections, with links from the README and labels for each report type.
 - A project-specific pull request template, contribution guide and security reporting instructions.
+- Mock tests for how the installer reports failed steps, run by the release script.
 
 ### Fixed
+
+- The installer marks an option as failed when a registry value, service or scheduled task in
+  it could not be changed, instead of reporting it as done. A warning names each failed step.
+- Service lines in the run log show the state Windows reports after the change. Their undo
+  command restores a delayed automatic start and starts a service that was running.
+- The repair option checks the exit codes of `DISM /RestoreHealth` and `sfc /scannow`, and
+  DISM's "restart required" code no longer counts as an error.
 
 - The desktop panel filters out tools and non-activating windows that request a taskbar
   button, including the Raycast background helper.

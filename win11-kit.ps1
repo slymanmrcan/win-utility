@@ -64,6 +64,7 @@ $Ortak = {
         Log           = $null
         Degisen       = 0      # gerçekten değiştirilen ayar sayısı
         Ayni          = 0      # zaten istenen değerde olduğu için dokunulmayan ayar sayısı
+        Sorun         = 0      # failed sub-steps of the current option (see Sorun)
     }
 
     # ---------- İlerleme / kayıt yazma ----------
@@ -87,6 +88,8 @@ $Ortak = {
     function Bilgi([string]$t)  { Yaz 'bilgi' $t }
     function Uyari([string]$t)  { Yaz 'uyari' $t }
     function Hata([string]$t)   { Yaz 'hata' $t; $Durum.Hatalar.Add($t) }
+    # A sub-step failed: warn now; Invoke-Ayarlar and Invoke-Kaldirma then report the option as failed
+    function Sorun([string]$t)  { Uyari $t; $Durum.Sorun = $Durum.Sorun + 1 }
 
     # Pencerenin üstündeki "şu an ne yapılıyor" yazısı ve ilerleme çubuğu
     function Adim([string]$t) {
@@ -157,7 +160,7 @@ $Ortak = {
                 Kayit "    +  $Yol\$Ad = $yeni [$gercekTur]  (önceden yoktu; geri almak için bu değeri sil)"
             }
         } catch {
-            Uyari "Kayıt defterine yazılamadı: $Yol\$Ad ($($_.Exception.Message))"
+            Sorun "Kayıt defterine yazılamadı: $Yol\$Ad ($($_.Exception.Message))"
         }
     }
 
@@ -171,10 +174,45 @@ $Ortak = {
             Kayit "    =  Servis $Ad zaten kapalı (dokunulmadı)"
             return
         }
-        Stop-Service -Name $Ad -Force -ErrorAction SilentlyContinue
-        Set-Service -Name $Ad -StartupType Disabled -ErrorAction SilentlyContinue
-        $Durum.Degisen = $Durum.Degisen + 1
-        Kayit "    ~  Servis $Ad : $eskiTur / $eskiDurum  ->  Disabled / Stopped  (geri almak için: Set-Service $Ad -StartupType $eskiTur)"
+        # Windows PowerShell 5.1 reports a delayed start as Automatic; only the registry tells them apart
+        $gecikmeli = $false
+        if ($eskiTur -eq 'Automatic') {
+            try {
+                $r = Get-ItemProperty -LiteralPath "HKLM:\SYSTEM\CurrentControlSet\Services\$Ad" -ErrorAction Stop
+                $gecikmeli = ($r.DelayedAutostart -eq 1)
+            } catch {}
+        }
+        $eskiMetin = $eskiTur
+        $geriAl = "Set-Service $Ad -StartupType $eskiTur"
+        if ($gecikmeli) {
+            $eskiMetin = 'Automatic (Delayed Start)'
+            $geriAl = "sc.exe config $Ad start= delayed-auto"
+        }
+        if ($eskiDurum -eq 'Running') { $geriAl = "$geriAl; Start-Service $Ad" }
+
+        # Disable first, then stop: stopping alone would not last
+        $neden = ''
+        try {
+            Set-Service -Name $Ad -StartupType Disabled -ErrorAction Stop
+            Stop-Service -Name $Ad -Force -ErrorAction Stop
+        } catch {
+            $neden = " ($($_.Exception.Message))"
+        }
+
+        # Log the state Windows reports now, not the state that was asked for
+        $yeniTur = '?'; $yeniDurum = '?'
+        $s = Get-Service -Name $Ad -ErrorAction SilentlyContinue
+        if ($s) { $yeniTur = "$($s.StartType)"; $yeniDurum = "$($s.Status)" }
+        if ($yeniTur -ne $eskiTur -or $yeniDurum -ne $eskiDurum) {
+            $Durum.Degisen = $Durum.Degisen + 1
+            Kayit "    ~  Servis $Ad : $eskiMetin / $eskiDurum  ->  $yeniTur / $yeniDurum  (geri almak için: $geriAl)"
+        }
+        if ($yeniTur -ne 'Disabled') {
+            Sorun "$Ad servisi kapatılamadı$neden"
+        } elseif ($yeniDurum -ne 'Stopped') {
+            # The start type is what lasts: the service does not start again after a restart
+            Uyari "$Ad servisi kapatıldı ama şu an durdurulamadı$neden; yeniden başlatınca çalışmaz."
+        }
     }
 
     function Disable-Gorev([string]$TamYol) {
@@ -193,7 +231,7 @@ $Ortak = {
             $Durum.Degisen = $Durum.Degisen + 1
             Kayit "    ~  Görev $TamYol : $($g.State)  ->  Disabled  (geri almak için: Enable-ScheduledTask -TaskPath '$klasor' -TaskName '$ad')"
         } catch {
-            Kayit "    !  Görev kapatılamadı: $TamYol ($($_.Exception.Message))"
+            Sorun "Görev kapatılamadı: $TamYol ($($_.Exception.Message))"
         }
     }
 
@@ -233,6 +271,13 @@ $Ortak = {
             '8A150014' { 'yok' }      # kaldırılacak paket bulunamadı
             default    { "hata (kod 0x$hex)" }
         }
+    }
+
+    # DISM exit code: 0 success, 3010 success that needs a restart, anything else an error
+    function Get-DismSonuc([int]$Kod) {
+        if ($Kod -eq 0)    { return 'tamam' }
+        if ($Kod -eq 3010) { return 'yeniden' }
+        return "hata (kod 0x$('{0:X8}' -f $Kod))"
     }
 
     function Get-SistemBilgisi {
@@ -487,7 +532,9 @@ $Ortak = {
                 not = 'eski güncelleme kalıntıları; 5-20 dk sürebilir'
                 islem = {
                     Dism.exe /Online /Cleanup-Image /StartComponentCleanup | Out-Null
-                    if ($LASTEXITCODE -ne 0) { throw "DISM kodu $LASTEXITCODE" }
+                    $s = Get-DismSonuc $LASTEXITCODE
+                    if ($s -eq 'yeniden') { $Durum.YenidenBaslat = $true }
+                    elseif ($s -ne 'tamam') { throw "DISM $s; ayrıntı: $env:SystemRoot\Logs\DISM\dism.log" }
                 }
             }
             [pscustomobject]@{
@@ -495,7 +542,16 @@ $Ortak = {
                 not = 'garip hatalar / çökmeler varsa; 15-30 dk sürebilir'
                 islem = {
                     Dism.exe /Online /Cleanup-Image /RestoreHealth | Out-Null
+                    $dism = Get-DismSonuc $LASTEXITCODE
+                    if ($dism -eq 'yeniden') { $Durum.YenidenBaslat = $true }
+                    # SFC runs even if DISM failed: it can still repair from the local component store
                     sfc.exe /scannow | Out-Null
+                    $sfc = $LASTEXITCODE
+                    $sorunlar = @()
+                    if ($dism -notin @('tamam', 'yeniden')) { $sorunlar += "DISM $dism; ayrıntı: $env:SystemRoot\Logs\DISM\dism.log" }
+                    # Only 0 is documented as success; other SFC codes are not, so they are reported
+                    if ($sfc -ne 0) { $sorunlar += "SFC kodu $sfc; ayrıntı: $env:SystemRoot\Logs\CBS\CBS.log" }
+                    if ($sorunlar.Count) { throw ($sorunlar -join ' | ') }
                 }
             }
             [pscustomobject]@{
@@ -646,6 +702,7 @@ $Ortak = {
             Adim "$($o.ad) kaldırılıyor..."
             $bulundu = $false
             $sorun = $false
+            $Durum.Sorun = 0
             foreach ($desen in @($o.paketler)) {
                 if (-not $desen) { continue }
                 foreach ($p in @($kurulu | Where-Object { $_.Name -like $desen } | Sort-Object PackageFullName -Unique)) {
@@ -673,6 +730,7 @@ $Ortak = {
             }
 
             if (@($o.paketler) -contains 'Microsoft.XboxGamingOverlay') { Disable-GameBarUyarisi }
+            if ($Durum.Sorun -gt 0) { $sorun = $true }
 
             if ($sorun)       { Hata "$($o.ad): tamamen kaldırılamadı" }
             elseif ($bulundu) { Tamam "$($o.ad) kaldırıldı" }
@@ -684,9 +742,11 @@ $Ortak = {
         Baslik $Bolum
         foreach ($o in $Secilenler) {
             Adim "$($o.ad)..."
+            $Durum.Sorun = 0
             try {
                 & $o.islem | Out-Null
-                Tamam $o.ad
+                if ($Durum.Sorun -gt 0) { Hata "$($o.ad): $($Durum.Sorun) adım yapılamadı (uyarılara bak)" }
+                else { Tamam $o.ad }
             } catch {
                 Hata "$($o.ad): $($_.Exception.Message)"
             }
@@ -757,7 +817,7 @@ $IsciKodu = {
             Uyari "$($Durum.Hatalar.Count) işlem tam yapılamadı:"
             foreach ($h in $Durum.Hatalar) { Yaz 'hata' $h }
         }
-        if ($Durum.YenidenBaslat) { Uyari 'Bazı kurulumlar yeniden başlatınca tamamlanacak.' }
+        if ($Durum.YenidenBaslat) { Uyari 'Bazı işlemler yeniden başlatınca tamamlanacak.' }
         if (($Durum.Degisen + $Durum.Ayni) -gt 0) {
             Bilgi "$($Durum.Degisen) ayar değiştirildi, $($Durum.Ayni) ayar zaten istenen haldeydi. Eski değerler kayıt dosyasında."
         }

@@ -58,7 +58,9 @@ Terminal bilgisi gerekmez, her şey pencereden yapılır.
    **Önerilenler** ve **Hiçbiri**, filtre açıkken de bölümün tamamına uygulanır.
    Menüdeki sayılar her bölümde kaç seçenek işaretlediğini gösterir. Alttaki toplamı kontrol et,
    **Başlat**'a bas ve onayla.
-4. Aynı pencerede ilerleme çubuğu ve yapılanların listesi akar: yeşil = tamam, kırmızı = olmadı.
+4. Aynı pencerede ilerleme çubuğu ve yapılanların listesi akar: yeşil = tamam, sarı = uyarı,
+   kırmızı = olmadı. Bir seçeneğin tek bir adımı bile yapılamazsa o seçenek kırmızı görünür;
+   hemen üstündeki sarı satırlar hangi adım olduğunu ve nedenini yazar.
 5. Bitince **Yeniden başlat** düğmesine bas.
 
 Sürüm dosyaları dijital imzasızdır. Windows bir uyarı gösterirse indirme kaynağını ve

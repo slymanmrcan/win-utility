@@ -12,7 +12,8 @@ launcher encoding and the installer BOM. These checks cannot detect every secret
 the staged diff and commit author before pushing. Choose a commit address you are
 comfortable publishing. Do not post unredacted logs or share a ZIP of a working directory.
 
-The script runs the defaults, mocked restore point and off-screen WinForms tests. It then
+The script runs the defaults, mocked restore point, mocked failure reporting and off-screen
+WinForms tests. It then
 builds both WPF programs and runs their isolated tests. Live installation, brightness
 writes, startup changes and AppBar registration are outside this workflow. A fixed list
 of runtime files goes into the ZIP. Every entry is compared to its input before the script

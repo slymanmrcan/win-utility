@@ -113,7 +113,7 @@ Push-Location -LiteralPath $root
 try {
     $tag = Get-ReleaseTag
     Test-SourceFiles
-    foreach ($suite in 'modules\desktop-ui\tests\Test-Defaults.ps1', 'tests\Test-RestorePoint.ps1', 'tests\Test-InstallerUI.ps1') {
+    foreach ($suite in 'modules\desktop-ui\tests\Test-Defaults.ps1', 'tests\Test-RestorePoint.ps1', 'tests\Test-FailureReporting.ps1', 'tests\Test-InstallerUI.ps1') {
         Invoke-CheckedProgram 'powershell.exe' @('-NoProfile', '-NonInteractive', '-STA', '-ExecutionPolicy', 'Bypass', '-File', $suite)
     }
     foreach ($name in 'desktop-ui', 'monitor-panel') {
