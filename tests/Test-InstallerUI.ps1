@@ -12,7 +12,7 @@ $ast = [Management.Automation.Language.Parser]::ParseFile((Join-Path $Kok 'win11
 if ($errors.Count) { throw ($errors -join [Environment]::NewLine) }
 $include = @('Read-Json','Get-Tanimlar','Set-UiBounds','New-UiFont','New-UiLabel','Fill-UiBox',
     'Draw-UiText','New-UiArtwork','Draw-AppMark','Paint-UiButton','New-UiButton','Update-UiCounts','Update-UiList','Show-UiPage',
-    'New-Sekme','Set-UiProgress','Show-UiProgress','Show-UiResult','New-InstallerView','Add-LogSatiri')
+    'New-LayoutCard','New-Sekme','Set-UiProgress','Show-UiProgress','Show-UiResult','New-InstallerView','Add-LogSatiri')
 $functions = $ast.FindAll({ param($n)
     $n -is [Management.Automation.Language.FunctionDefinitionAst] -and $include -contains $n.Name
 }, $true)
@@ -46,6 +46,7 @@ function Show-Sample {
 }
 $btnBasla.Add_Click({ Show-Sample })
 $btnKayit.Add_Click({
+    $btnLayoutFolder.Visible = $false
     $recovery.Visible = $btnYeniden.Visible = $btnKayit.Visible = $panelIlerleme.Visible = $false
     $sekmeler.Visible = $btnBasla.Visible = $chkGeri.Visible = $summary.Visible = $true
 })
@@ -74,6 +75,41 @@ try {
     $form.Show()
     Save-View 'Installer'
     Write-Output "Scale $zoom, $($summary.Text)"
+    if ($view.LayoutSelected -or !$view.LayoutCard.Visible -or $view.LayoutBoxes.Count -ne 2) { throw 'Desktop defaults' }
+    $initial = @($view.Pages | ForEach-Object { $_.Count })
+    $view.AddLayout.PerformClick()
+    $view.AddLayout.PerformClick()
+    if (!$view.LayoutSelected -or $view.Pages[0].Count -ne ($initial[0]+2)) { throw 'Additive desktop selection' }
+    foreach ($index in 1..3) {
+        if ($view.Pages[$index].Count -ne $initial[$index]) { throw 'Additive preset cleared another section' }
+    }
+    $chkGeri.Checked = $false
+    $view.OnlyLayout.PerformClick()
+    $chosen = @($view.Pages | ForEach-Object { $_.Boxes } | Where-Object Checked)
+    if ($chosen.Count -ne 2 -or !$view.LayoutSelected -or $chkGeri.Checked -or
+        ($chosen.Tag.ad -join ',') -ne 'Raycast,YASB') { throw 'Exclusive desktop selection' }
+    $chkGeri.Checked = $true
+    Save-View 'InstallerLayout'
+    $search.Text = 'YASB'
+    if ($view.LayoutCard.Visible -or !$view.LayoutBoxes[1].Visible) { throw 'Desktop search' }
+    $search.Clear()
+    $view.LayoutBoxes[0].Checked = $false
+    if ($view.LayoutSelected) { throw 'Preset lost sync with app cards' }
+    $view.AddLayout.PerformClick()
+    $btnBasla.PerformClick()
+    Show-UiResult @{ Bitti = $true; Iptal = $true }
+    if ($btnLayoutFolder.Visible) { throw 'Launcher offered on cancel' }
+    Set-UiProgress 100
+    Show-UiResult @{ Bitti = $true; Iptal = $false; HataSayisi = 0; GeriYuklemeNoktasi = 'olusturuldu' }
+    $previousSize = $form.Size
+    $form.Size = $form.MinimumSize
+    if (!$btnLayoutFolder.Visible -or $btnLayoutFolder.Left -le $progressTitle.Right -or
+        $btnLayoutFolder.Right -ge $percent.Left) { throw 'Missing or obscured manual layout step' }
+    Save-View 'InstallerLayoutResult'
+    $form.Size = $previousSize
+    $btnKayit.PerformClick()
+    foreach ($page in $view.Pages) { $page.Nav.PerformClick(); $recommended.PerformClick() }
+    Write-Output 'PASS additive and exclusive layout, filters, manual launch and restore choice'
     foreach ($page in $view.Pages) {
         $page.Nav.PerformClick()
         $expected = @($page.Boxes | Where-Object { $_.Tag.secili }).Count
@@ -85,7 +121,9 @@ try {
         Write-Output "PASS $($page.Title) restored $expected / $($page.Boxes.Count)"
     }
     $view.Pages[0].Nav.PerformClick()
+    if ($view.LayoutSelected) { throw 'Preset still selected after reset' }
     $selected.PerformClick()
+    if ($view.LayoutCard.Visible) { throw 'Preset inside selected filter' }
     $visible = @($KutuKur | Where-Object Visible)
     if ($visible.Count -ne $view.Active.Count -or @($visible | Where-Object { !$_.Checked }).Count) { throw 'Selected filter' }
     $visible[0].Checked = $false
@@ -113,6 +151,9 @@ try {
     Save-View 'InstallerSmall'
     $view.Pages[0].Nav.PerformClick()
     Save-View 'InstallerCompact'
+    if ($view.AddLayout.Right -gt $view.LayoutCard.Width -or $view.AddLayout.Bottom -gt $view.LayoutCard.Height) {
+        throw 'Layout actions clipped'
+    }
     if ($KutuKur[2].Top -le $KutuKur[0].Top -or $KutuKur[1].Left -le $KutuKur[0].Right) { throw 'Compact grid' }
     Write-Output 'PASS selected-only filter, long titles and compact grid'
     if ($KutuKur[0].Checked -eq $KutuKur[0].Tag.secili -or !$chkGeri.Checked) { throw 'Selection lost' }
@@ -129,6 +170,7 @@ try {
         }
         if ($outcome) { $state.GeriYuklemeNoktasi = $outcome }
         Show-UiResult $state
+        if ($btnLayoutFolder.Visible) { throw 'Launcher offered without desktop selection' }
         if (!$recovery.Visible -or !$recovery.Text) { throw "No recovery outcome for $outcome" }
         if ($recovery.Text.Contains('rstrui') -ne ($outcome -eq 'olusturuldu')) { throw "Recovery mismatch for $outcome" }
         if ($btnYeniden.Visible -ne ($state.Bitti -and !$state.Iptal)) { throw "Restart mismatch for $outcome" }

@@ -37,7 +37,7 @@ dosyadaki ilk değerle karşılaştır. Başka bir sürüm için dosya adını d
 
 | Sol menü | İçerik |
 |---|---|
-| **Uygulama kur** | 7-Zip, Notepad++, VLC, Git, Deskflow, oyun kütüphaneleri (VC++ / DirectX), HWiNFO, CrystalDiskInfo… winget ile sessiz kurulur |
+| **Uygulama kur** | Raycast, YASB, Chrome, LocalSend, Bitwarden, LibreOffice, OBS Studio, GitHub Desktop, oyun kütüphaneleri ve diğer araçlarla toplam 48 seçenek. İlk açılışta 9 seçenek işaretlidir. |
 | **Gereksizleri kaldır** | Xbox, Game Bar, LinkedIn, Copilot, Teams, Widget'lar, Bing Haberler/Hava, Clipchamp, Solitaire, reklam uygulamaları (Candy Crush, TikTok…) |
 | **Hızlandırma** | Yüksek performans güç planı, görsel efektleri azaltma, Oyun Modu, telemetri ve reklamları kapatma, Başlat'ta Bing'i kapatma, Edge'in arka planda çalışmasını kapatma… |
 | **Temizlik ve bakım** | Geçici dosyalar, Windows Update önbelleği, DISM/SFC onarımı, tüm programları güncelleme |
@@ -73,6 +73,34 @@ Kaynak kodu indirdiysen yalnızca görünümü denemek için proje klasöründe 
 **Geri dön** seçimlere döner. Kurulum, kaldırma ve yeniden başlatma işlemleri çalışmaz.
 
 ## Masaüstü panelleri
+
+### Hazır masaüstü düzeni
+
+Bu özellik için içinde `Masaustu.bat` bulunan güncel paketi kullan. İlk yayımlanan
+`v1.1.0` ZIP'inde bu dosya yok. Klasörün tamamını kendi bilgisayarında sakla.
+
+1. İnternete bağlan ve `Baslat.bat` dosyasını aç. **Uygulama kur → Masaüstü düzeni**
+   altında **Yalnızca düzen**, tüm bölümlerdeki seçimleri temizleyip sadece **Raycast**
+   ve **YASB** kutularını işaretler. Geri yükleme tercihini korur. **Seçime ekle** ise
+   diğer işaretleri korur. İki uygulamayı ayrı ayrı da seçebilirsin.
+2. **Başlat** ile onaylayınca WinGet uygulamaları indirir. Raycast için Microsoft Store
+   kaynağını, diğerleri için WinGet kataloğunu kullanır. Mağaza engelliyse Raycast
+   kurulamayabilir. Bu durumda günlükte [mağaza bağlantısını](https://apps.microsoft.com/detail/9PFXXSHC64H3)
+   bulabilirsin. Kurulum dosyaları ZIP'e dahil değildir.
+3. Sonuçta **Masaustu.bat dosyasını göster** düğmesine bas. Açılan klasörde seçili dosyaya
+   normal kullanıcı olarak çift tıkla. YASB veya sol panel zaten açıksa önce kendi
+   menüsünden çık. Yeniden başlattıktan sonra düzeni açmak için yalnızca `Masaustu.bat` yeter.
+
+Üstte sanal masaüstleri, etkin uygulama, saat, işlemci, bellek, ağ, parlaklık, ses ve pil
+görünür. Güneş simgesi monitör panelini açar. Soldaki panelin büyüteci Raycast kuruluysa
+onu, yoksa paketle gelen ayarlarda Windows aramasını açar.
+
+İki panelden çıkmak için sol panelde **… → Exit panel** seç ve sistem tepsisinden
+YASB'yi kapat. Hazır düzen ayrı bir YASB profili kullanır. Win11 Kit otomatik başlatma
+eklemez, görev çubuğunu gizlemez, kişisel kısayollarını veya sabitlediğin uygulamaları
+başka bilgisayara taşımaz. AutoHotkey'i ayrıca seçmek yalnızca programı kurar.
+
+### Panelleri ayrı kullanma
 
 İki panel de kurucudan bağımsız çalışır. Aşağıdaki görüntülerde örnek uygulamalar ve
 ekran değerleri kullanıldı.

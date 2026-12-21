@@ -242,6 +242,8 @@ namespace DesktopPanel
             try
             {
                 var config = Settings.Load(Path.Combine(Program.Root, "config", "panel.json"));
+                Check(Program.LoadSettings(new[] { "--raycast" }).Search == "raycast" &&
+                    Program.LoadSettings(new string[0]).Search == config.Search, "Raycast override lasts one launch");
                 VerifyGeometry(new Settings { WidthDip = 52, TopInsetPx = 30 });
                 VerifyTaskStyles();
                 VerifyPins(temp);

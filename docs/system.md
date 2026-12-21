@@ -26,7 +26,7 @@ Detection drives three defaults. A desktop with a UPS that reports a battery cou
 
 | Tab | Source | Fields | Default |
 |---|---|---|---|
-| Uygulama kur | `ayarlar/uygulamalar.json` | `kategori`, `ad`, `winget[]`, `secili`, `not` | `secili` from the file: 9 of 26 checked. |
+| Uygulama kur | `ayarlar/uygulamalar.json` | `kategori`, `ad`, `winget[]`, `secili`, `not` | `secili` from the file, 9 of 48 checked. |
 | Gereksizleri kaldır | `ayarlar/kaldirilacaklar.json` | `ad`, `paketler[]` (Appx name patterns, `*` allowed), optional `winget_kaldir[]`, `secili`, `not` | `secili` from the file: 15 of 24 checked. |
 | Hızlandırma | `Get-Tanimlar` in `$Ortak` | `ad`, `secili`, `not`, `islem` (script block) | In code, below. |
 | Temizlik ve bakım | `Get-Tanimlar` in `$Ortak` | as above | In code, below. |
@@ -94,8 +94,12 @@ in its own runspace. The worker then:
    `ms-gamebar`, `ms-gamebarservices` and `ms-gamingoverlay` protocols to `systray.exe`, which
    stops the "you need an app to open this link" prompt when a game starts.
 5. **Speed-up settings** (`Invoke-Ayarlar`).
-6. **App installs** (`Invoke-Kurulum`): `winget install --id <id> --exact --silent --source winget`
-   for each ID.
+6. **App installs** (`Invoke-Kurulum`) calls `winget install --id <id> --exact --silent`
+   with the agreement flags. Raycast (`9PFXXSHC64H3`) uses `--source msstore`.
+   All other IDs, including YASB (`AmN.yasb`), keep `--source winget`. A Store error
+   counts once, shows a product link and leaves the remaining queue intact. CX-010
+   preserves the existing JSON fields, defaults, selection and progress contracts.
+   [Desktop layout](ui.md#desktop-layout) uses ordinary cards and a separate launcher.
 7. **Cleanup and maintenance** (`Invoke-Ayarlar`), then the free space gained, if any.
 8. **Summary**: failed steps, reboot need, changed and already-set counts. The `rstrui` undo hint
    only if a restore point was created; otherwise a line saying this run has none.

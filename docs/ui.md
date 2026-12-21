@@ -53,6 +53,21 @@ When changing an option, check its initial state, reset behavior, confirmation c
 worker selection together. Record changes to this table and the corresponding worker behavior
 under the same task ID. See [the task board](../TASKS.md) for the system handoff.
 
+## Desktop layout
+
+CX-010 adds a shortcut above the unfiltered app list when there is one single-ID card
+each for Raycast and YASB. **Seçime ekle** checks those two cards. **Yalnızca düzen**
+clears all four sections first. Both preserve the restore point preference. The selected
+indicator follows the two checkboxes. Counts, filters, the worker and confirmation use
+the existing cards once each. See [package sources](system.md#run-order).
+
+After a completed run with both selected, even if an install failed, **Masaustu.bat
+dosyasını göster** selects the launcher in Explorer. Cancellation, missing results and
+missing files hide the button. The installer never runs the panel or its build. The
+[separate launcher](../modules/desktop-layout/README.md) checks its prerequisites.
+The UI test saves the selection and compact result in `tmp/InstallerLayout.png` and
+`tmp/InstallerLayoutResult.png`.
+
 ## Desktop panel
 
 Keep the left strip narrow and familiar to people who use a dock. Start and search stay at

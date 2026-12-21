@@ -1,0 +1,50 @@
+* {
+    font-family: "Segoe UI";
+    font-size: 12px;
+    font-weight: 600;
+    color: #f1f4fc;
+    margin: 0;
+    padding: 0;
+}
+.yasb-bar { background-color: #101217; border-bottom: 1px solid #303542; }
+.container-left { padding-left: 8px; }
+.container-right { padding-right: 8px; }
+.widget { padding: 0 6px; }
+.widget .icon {
+    font-family: "Segoe Fluent Icons";
+    font-size: 15px;
+    font-weight: 400;
+    padding-right: 5px;
+}
+.windows-desktops .ws-btn {
+    color: #abb5c6;
+    background-color: #282c38;
+    min-width: 21px;
+    min-height: 18px;
+    border: 0;
+    border-radius: 9px;
+    margin: 0 2px;
+}
+.windows-desktops .ws-btn.active { min-width: 30px; color: #0a1a2d; background-color: #79c2ff; }
+.windows-desktops .ws-btn:hover { background-color: #b7ddff; color: #101217; }
+.active-window-widget .icon { padding-right: 6px; }
+.clock-widget .label { font-size: 13px; padding: 0 10px; }
+.cpu-widget .icon, .memory-widget .icon {
+    font-family: "Segoe UI";
+    font-size: 10px;
+    font-weight: 700;
+    color: #84e1ac;
+}
+.memory-widget .icon { color: #c5acff; }
+.cpu-widget .label, .memory-widget .label { font-size: 11px; min-width: 27px; }
+.brightness .label { font-family: "Segoe Fluent Icons"; font-size: 16px; color: #ffda7a; }
+.battery-widget .icon { color: #84e1ac; font-size: 18px; }
+.battery-widget .icon.status-low { color: #ff9284; }
+.volume-widget:hover .icon, .wifi-widget:hover .icon, .clock-widget:hover .label { color: #79c2ff; }
+QToolTip, .tooltip, .calendar, .context-menu, .audio-menu, .windows-desktops-popup {
+    background-color: #1e212a;
+    color: #f1f4fc;
+    border: 1px solid #40638b;
+    border-radius: 8px;
+    padding: 8px;
+}

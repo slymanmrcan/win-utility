@@ -7,6 +7,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- 22 optional app cards, including Raycast via the Microsoft Store source and YASB
+  via the WinGet community catalog. The nine preselected app cards stay the same.
+- A desktop preset can add both apps or select only those two. The standalone
+  `Masaustu.bat` launcher pairs the left panel with an isolated YASB top bar, a
+  brightness shortcut and Raycast search when available.
 - Community conduct and reporting guidance, README badges and screenshots of the
   installer and both standalone panels. The Windows package includes the screenshots.
 - Turkish GitHub forms for bugs, feature requests, questions and documentation

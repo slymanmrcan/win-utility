@@ -27,7 +27,7 @@ Shared task board. Rules for using it are in `AGENTS.md`.
 
 | ID | Description | Agent | Branch | Affected Modules | Status |
 |---|---|---|---|---|---|
-| — | Nothing waiting for review. | — | — | — | — |
+| CX-010 | 22 optional cards. [UI preset](docs/ui.md#desktop-layout) checks Raycast and YASB together and reveals the [manual launcher](modules/desktop-layout/README.md). [Worker](docs/system.md#run-order) routes Raycast to msstore, with no JSON, default, `$Secim` or `$Sync` schema change. All 57 IDs resolved. Windows PowerShell 5.1 release tests, YAML validation, both builds and 20-file package checks passed. Live installs, dock search, brightness click, AppBar alignment and exit with this profile remain unverified. CL-007 and CL-009 remain open for direct integration. No auto-start. | Codex | `codex/desktop-preset` | installer, ayarlar, desktop layout, desktop-ui, build | Ready for review |
 
 ## Completed
 

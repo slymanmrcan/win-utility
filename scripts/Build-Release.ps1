@@ -66,6 +66,8 @@ function New-ReleaseZip([string]$Tag) {
     # A fixed list keeps logs, test programs, local handovers and user pins out.
     $files = @(
         'LICENSE', 'README.md', 'Baslat.bat', 'win11-kit.ps1',
+        'Masaustu.bat', 'modules/desktop-layout/Open.ps1',
+        'modules/desktop-layout/yasb/config.yaml', 'modules/desktop-layout/yasb/styles.css',
         'ayarlar/uygulamalar.json', 'ayarlar/kaldirilacaklar.json',
         'modules/desktop-ui/README.md', 'modules/desktop-ui/Preview.bat',
         'modules/desktop-ui/config/panel.json', 'modules/desktop-ui/bin/DesktopPanel.exe',
@@ -113,7 +115,8 @@ Push-Location -LiteralPath $root
 try {
     $tag = Get-ReleaseTag
     Test-SourceFiles
-    foreach ($suite in 'modules\desktop-ui\tests\Test-Defaults.ps1', 'tests\Test-RestorePoint.ps1', 'tests\Test-FailureReporting.ps1', 'tests\Test-InstallerUI.ps1') {
+    foreach ($suite in 'modules\desktop-ui\tests\Test-Defaults.ps1', 'tests\Test-RestorePoint.ps1', 'tests\Test-FailureReporting.ps1',
+        'tests\Test-DesktopLayout.ps1', 'tests\Test-InstallerUI.ps1') {
         Invoke-CheckedProgram 'powershell.exe' @('-NoProfile', '-NonInteractive', '-STA', '-ExecutionPolicy', 'Bypass', '-File', $suite)
     }
     foreach ($name in 'desktop-ui', 'monitor-panel') {

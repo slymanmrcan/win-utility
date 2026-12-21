@@ -758,13 +758,18 @@ $Ortak = {
         if (-not (Find-Winget)) { return }
         foreach ($k in $Liste) {
             Adim "$($k.Etiket) kuruluyor (internet hızına göre birkaç dakika sürebilir)..."
-            & $Durum.Winget install --id $k.Id --exact --silent --accept-package-agreements --accept-source-agreements --source winget | Out-Null
+            # The Raycast product is published in the Microsoft Store catalog.
+            $source = if ($k.Id -eq '9PFXXSHC64H3') { 'msstore' } else { 'winget' }
+            & $Durum.Winget install --id $k.Id --exact --silent --accept-package-agreements --accept-source-agreements --source $source | Out-Null
             $s = Get-WingetSonuc $LASTEXITCODE
             switch ($s) {
                 'tamam'   { Tamam "$($k.Etiket) kuruldu" }
                 'zaten'   { Tamam "$($k.Etiket) zaten kurulu" }
                 'yeniden' { Tamam "$($k.Etiket) kuruldu (yeniden başlatınca tamamlanır)"; $Durum.YenidenBaslat = $true }
-                default   { Hata "$($k.Etiket) kurulamadı: $s" }
+                default   {
+                    Hata "$($k.Etiket) kurulamadı: $s"
+                    if ($source -eq 'msstore') { Uyari "Microsoft Store üzerinden tekrar dene: https://apps.microsoft.com/detail/$($k.Id)" }
+                }
             }
         }
     }
@@ -1000,7 +1005,8 @@ function Paint-UiButton($Button, $G) {
     $hover = $Button.ClientRectangle.Contains($Button.PointToClient([Windows.Forms.Cursor]::Position))
     $g.SmoothingMode = 'AntiAlias'
     $g.ScaleTransform($zoom, $zoom)
-    $g.Clear($Button.Parent.BackColor)
+    if ($Button.Parent -eq $view.LayoutCard) { $g.Clear($colors.Selected) }
+    else { $g.Clear($Button.Parent.BackColor) }
     $fill = if ($hover) { $colors.Hover } else { $colors.Card }
     $ink = $colors.Text
     $border = if ($Button.Focused) { $colors.Blue } elseif ($hover) { $colors.Edge } else { $colors.Line }
@@ -1116,6 +1122,8 @@ function Update-UiCounts {
         $total += $page.Count
     }
     $summary.Text = "$total seçenek işaretli"
+    $view.LayoutSelected = $view.LayoutBoxes.Count -eq 2 -and $view.LayoutBoxes[0].Checked -and $view.LayoutBoxes[1].Checked
+    if ($view.LayoutCard) { $view.LayoutCard.Invalidate() }
     $selected.AccessibleName = if ($view.OnlySelected) { "Tümünü göster" } else { "Seçilenler  ·  $($view.Active.Count)" }
     $selected.Invalidate()
 }
@@ -1136,6 +1144,11 @@ function Update-UiList {
         $found = 0
         $line = @()
         foreach ($row in $list.Controls) {
+            if ($row -eq $view.LayoutCard) {
+                $row.Width = $width
+                $row.Visible = !$view.OnlySelected -and !$query
+                continue
+            }
             if ($row -is [Windows.Forms.Label]) {
                 $category = $row
                 $row.Width = $width
@@ -1191,6 +1204,60 @@ function Show-UiPage($Page) {
     Update-UiCounts
 }
 
+function New-LayoutCard($List) {
+    $card = [Windows.Forms.Panel]::new()
+    $card.AccessibleName = 'Masaüstü düzeni'
+    $card.Margin = [Windows.Forms.Padding]::Empty
+    $List.Controls.Add($card)
+    $List.SetFlowBreak($card, $true)
+    $view.LayoutCard = $card
+    $view.OnlyLayout = New-UiButton $card 'Yalnızca düzen'
+    $view.AddLayout = New-UiButton $card 'Seçime ekle' primary
+    $tips.SetToolTip($view.OnlyLayout, 'Diğer tüm seçimleri temizler. Yalnızca Raycast ve YASB işaretlenir. Geri yükleme tercihin korunur.')
+    $tips.SetToolTip($view.AddLayout, 'Diğer seçimlerini koruyarak Raycast ve YASB kutularını işaretler.')
+    foreach ($button in $view.OnlyLayout,$view.AddLayout) {
+        $button.Add_Click({
+            $view.Busy = $true
+            try {
+                if ($this -eq $view.OnlyLayout) {
+                    foreach ($page in $view.Pages) {
+                        foreach ($box in $page.Boxes) { $box.Checked = $false }
+                    }
+                }
+                foreach ($box in $view.LayoutBoxes) { $box.Checked = $true }
+            } finally { $view.Busy = $false; Update-UiCounts; Update-UiList }
+        })
+    }
+    $card.Add_Resize({
+        $w = $this.Width / $zoom
+        $narrow = $w -lt 716
+        $x = if ($narrow) { 18 } else { $w-278 }
+        $y = if ($narrow) { 85 } else { 29 }
+        $this.Height = if ($narrow) { 143*$zoom } else { 100*$zoom }
+        Set-UiBounds $view.OnlyLayout $x $y 136 42
+        Set-UiBounds $view.AddLayout ($x+146) $y 114 42
+        $this.Invalidate()
+    })
+    $card.Add_Paint({
+        $g = $_.Graphics
+        $g.SmoothingMode = 'AntiAlias'
+        $g.ScaleTransform($zoom,$zoom)
+        $w = $this.Width / $zoom
+        $h = $this.Height / $zoom
+        $textWidth = if ($w -lt 716) { $w-101 } else { $w-373 }
+        Fill-UiBox $g $colors.Selected 0 0 ($w-1) ($h-1) 15
+        # A miniature of the top bar and left dock.
+        Fill-UiBox $g $colors.Side 17 24 52 42 6
+        Fill-UiBox $g $colors.Blue 21 28 44 4 2
+        foreach ($y in 36,44,52) { Fill-UiBox $g $colors.Muted 21 $y 5 5 2 }
+        Fill-UiBox $g $colors.Rim 31 36 33 21 3
+        $title = if ($view.LayoutSelected) { 'Masaüstü düzeni seçildi' } else { 'Masaüstü düzeni' }
+        Draw-UiText $g $title $appTitle $colors.Blue 83 10 $textWidth 26
+        Draw-UiText $g 'Raycast + YASB  ·  Üst çubuk ve sol panel' $small $colors.Text 83 36 $textWidth 22
+        Draw-UiText $g 'Kurulumdan sonra Masaustu.bat ile aç.' $small $colors.Muted 83 58 $textWidth 22
+    })
+}
+
 function New-Sekme($Title, $Icon, $Description, [object[]]$Items) {
     $list = [Windows.Forms.FlowLayoutPanel]::new()
     $list.Visible = $false
@@ -1206,6 +1273,7 @@ function New-Sekme($Title, $Icon, $Description, [object[]]$Items) {
     $view.Pages += $page
     $nav.Tag = $page
     $nav.Add_Click({ Show-UiPage $this.Tag })
+    if ($page.Tiles) { New-LayoutCard $list }
     $category = $null
     foreach ($item in $Items) {
         if ($item.kategori -and $item.kategori -ne $category) {
@@ -1235,6 +1303,18 @@ function New-Sekme($Title, $Icon, $Description, [object[]]$Items) {
             }
         })
         $page.Boxes += $cb
+    }
+    if ($page.Tiles) {
+        # Use the original cards, even after editing the catalog or changing their order.
+        $raycast = @($page.Boxes | Where-Object { $_.Tag.winget.Count -eq 1 -and $_.Tag.winget[0] -eq '9PFXXSHC64H3' })
+        $yasb = @($page.Boxes | Where-Object { $_.Tag.winget.Count -eq 1 -and $_.Tag.winget[0] -eq 'AmN.yasb' })
+        $view.LayoutBoxes = @()
+        if ($raycast.Count -eq 1 -and $yasb.Count -eq 1) {
+            $view.LayoutBoxes = @($raycast[0],$yasb[0])
+        } else {
+            $view.LayoutCard.Dispose()
+            $view.LayoutCard = $null
+        }
     }
     return $page.Boxes
 }
@@ -1301,6 +1381,14 @@ function New-InstallerView {
         'Notepad++.Notepad++' = 0xE70F; 'Deskflow.Deskflow' = 0xE772
         'SumatraPDF.SumatraPDF' = 0xEA90; 'Valve.Steam' = 0xE7FC
         'ShareX.ShareX' = 0xE722; 'Microsoft.VisualStudioCode' = 0xE943; 'Microsoft.PowerToys' = 0xE90F
+        '9PFXXSHC64H3' = 0xE721; 'AmN.yasb' = 0xE9D9; 'AutoHotkey.AutoHotkey' = 0xE765
+        'Google.Chrome' = 0xE774; 'Bitwarden.Bitwarden' = 0xE72E; 'LocalSend.LocalSend' = 0xE724
+        'TheDocumentFoundation.LibreOffice' = 0xE8A5; 'Notion.Notion' = 0xE70F; 'Obsidian.Obsidian' = 0xE70B
+        'Telegram.TelegramDesktop' = 0xE8F2; 'Zoom.Zoom' = 0xE714; 'OBSProject.OBSStudio' = 0xE7C8
+        'Audacity.Audacity' = 0xE720; 'dotPDN.PaintDotNet' = 0xE790; 'Figma.Figma' = 0xE8B2
+        'Microsoft.WindowsTerminal' = 0xE756; 'GitHub.GitHubDesktop' = 0xE943; 'OpenJS.NodeJS.LTS' = 0xE943
+        'Python.Python.3.13' = 0xE943; 'WinDirStat.WinDirStat' = 0xE8B7
+        'Microsoft.Sysinternals.ProcessExplorer' = 0xE9D9; 'Rufus.Rufus' = 0xE88E
     }
     $tips = [Windows.Forms.ToolTip]::new()
     $view = @{ Pages = @(); Icons = @{}; NoteY = @{}; OnlySelected = $false; Active = $null; Busy = $false }
@@ -1432,7 +1520,7 @@ function New-InstallerView {
     $empty.TextAlign = 'MiddleCenter'
     $empty.Visible = $false
     Set-UiBounds $empty 33 191 805 70 'Top,Left,Right'
-    $KutuKur = @(New-Sekme 'Uygulama kur' 0xE896 'Kurmak istediğin uygulamaları seç. Kurulu olanlar atlanır.' $Uygulamalar)
+    $KutuKur = @(New-Sekme 'Uygulama kur' 0xE896 'WinGet ile kurulacak uygulamaları seç.' $Uygulamalar)
     $KutuKaldir = @(New-Sekme 'Gereksizleri kaldır' 0xE74D 'Temel Windows uygulamaları korunur.' $Kaldirilacaklar)
     $KutuHiz = @(New-Sekme 'Hızlandırma' 0xEC4A 'Bazı ayarlar yeniden başlatınca etkili olur.' $Tanim.Hizlandirma)
     $KutuTemiz = @(New-Sekme 'Temizlik ve bakım' 0xE90F 'Seçtiğin işlemler listedeki sırayla uygulanır.' $Tanim.Temizlik)
@@ -1443,7 +1531,10 @@ function New-InstallerView {
     $form.Controls.Add($panelIlerleme)
     Set-UiBounds $panelIlerleme 0 0 1120 680 'Top,Bottom,Left,Right'
     $progressTitle = New-UiLabel $panelIlerleme 'İşlem günlüğü' $large $colors.Text
-    Set-UiBounds $progressTitle 30 21 660 48
+    Set-UiBounds $progressTitle 30 21 615 48 'Top,Left,Right'
+    $btnLayoutFolder = New-UiButton $panelIlerleme 'Masaustu.bat dosyasını göster'
+    $btnLayoutFolder.Visible = $false
+    Set-UiBounds $btnLayoutFolder 683 24 252 42 'Top,Right'
     $etiketDurum = New-UiLabel $panelIlerleme 'Başlıyor...' $yaziKalin $colors.Muted
     Set-UiBounds $etiketDurum 32 73 1053 38 'Top,Left,Right'
     $percent = New-UiLabel $panelIlerleme '0%' $yaziKalin $colors.Blue
@@ -1588,6 +1679,8 @@ function Start-Isler {
 
 function Show-UiResult($State) {
     $btnYeniden.Visible = $State.Bitti -and -not $State.Iptal
+    $btnLayoutFolder.Visible = $btnYeniden.Visible -and $view.LayoutSelected -and
+        (Test-Path -LiteralPath (Join-Path $Kok 'Masaustu.bat') -PathType Leaf)
     if (-not $State.Bitti) {
         $etiketDurum.Text = 'Beklenmeyen bir hata oldu. Kırmızı satırlara bak.'
     } elseif ($State.Iptal) {
@@ -1661,7 +1754,9 @@ try {
             $n3 = @($KutuHiz    | Where-Object { $_.Checked }).Count
             $n4 = @($KutuTemiz  | Where-Object { $_.Checked }).Count
             if (($n1 + $n2 + $n3 + $n4) -eq 0) { Show-Mesaj 'Hiçbir şey seçmedin.'; return }
-            $mesaj = "Kurulacak uygulama: $n1`nKaldırılacak: $n2`nHızlandırma ayarı: $n3`nTemizlik / bakım: $n4`n`nBaşlatılsın mı?"
+            $mesaj = "Kurulacak uygulama: $n1`nKaldırılacak: $n2`nHızlandırma ayarı: $n3`nTemizlik / bakım: $n4"
+            if ($view.LayoutSelected) { $mesaj += "`n`nRaycast + YASB seçildi. Kurulumdan sonra üst çubuk ve sol panel için Masaustu.bat dosyasını aç." }
+            $mesaj += "`n`nBaşlatılsın mı?"
             $c = [System.Windows.Forms.MessageBox]::Show($form, $mesaj, 'Onay',
                 [System.Windows.Forms.MessageBoxButtons]::YesNo, [System.Windows.Forms.MessageBoxIcon]::Question)
             if ($c -eq [System.Windows.Forms.DialogResult]::Yes) { Start-Isler }
@@ -1680,6 +1775,11 @@ try {
     })
 
     $btnKayit.Add_Click({ Start-Process notepad.exe -ArgumentList "`"$script:LogDosyasi`"" })
+    $btnLayoutFolder.Add_Click({
+        # Select the launcher in Explorer. Never run desktop apps as the elevated installer.
+        $path = Join-Path $Kok 'Masaustu.bat'
+        Start-Process -FilePath (Join-Path $env:WINDIR 'explorer.exe') -ArgumentList "/select,`"$path`""
+    })
 
     $form.Add_FormClosing({
         if ($script:Calisiyor) {

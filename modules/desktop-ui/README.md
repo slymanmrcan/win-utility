@@ -6,6 +6,9 @@ Double-click **Preview.bat** on x64 Windows 11 as a regular user. The release ZI
 
 ## Controls
 
+- The optional `--raycast` switch routes search to Raycast for this process only. The
+  [layout launcher](../desktop-layout/README.md) passes it when the package is present.
+  Running the preview normally keeps the configured search provider.
 - Click a single-window app to switch, minimize or restore. A grouped button offers a window list. Right-click a supported app to pin or unpin. Drag one pinned icon onto another to reorder. Scroll through long lists.
 - The blue line marks the active group. Dots mark other running apps. Both displays share one list.
 - Minimized windows stay in the list. The panel skips tool and non-activating windows even if they request a taskbar button. An owned window still needs `WS_EX_APPWINDOW` to appear separately. Pins remain available when no windows qualify.

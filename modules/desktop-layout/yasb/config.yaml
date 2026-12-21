@@ -1,0 +1,100 @@
+watch_stylesheet: false
+watch_config: false
+show_systray: true
+update_check: false
+bars:
+  graphite:
+    enabled: true
+    screens: ["*"]
+    alignment: {position: top, align: center}
+    blur_effect: {enabled: false}
+    animation: {enabled: false}
+    window_flags:
+      always_on_top: true
+      windows_app_bar: true
+      hide_on_fullscreen: true
+      auto_hide: false
+    dimensions: {width: "100%", height: 30}
+    padding: {top: 0, left: 0, right: 0, bottom: 0}
+    widgets:
+      left: [desktops, active]
+      center: [clock]
+      right: [cpu, memory, wifi, brightness, volume, battery]
+widgets:
+  desktops:
+    type: "yasb.windows_desktops.WorkspaceWidget"
+    options:
+      label_workspace_btn: "{index}"
+      label_workspace_active_btn: "{index}"
+      enable_scroll_switching: false
+  active:
+    type: "yasb.active_window.ActiveWindowWidget"
+    options:
+      label: "{win[app_name]}"
+      label_alt: "{win[title]}"
+      label_no_window: "Masaüstü"
+      label_icon: true
+      label_icon_size: 15
+      monitor_exclusive: true
+      max_length: 24
+  clock:
+    type: "yasb.clock.ClockWidget"
+    options:
+      label: "{%d %b   ·   %H:%M}"
+      label_alt: "{%d.%m.%Y   ·   %H:%M:%S}"
+      update_interval: 1000
+      calendar: {blur: false, alignment: center, direction: down, offset_top: 6}
+  cpu:
+    type: "yasb.cpu.CpuWidget"
+    options:
+      label: "<span>CPU</span>{info[percent][total]}%"
+      update_interval: 5000
+  memory:
+    type: "yasb.memory.MemoryWidget"
+    options:
+      label: "<span>RAM</span>{virtual_mem_percent}%"
+      update_interval: 10000
+  wifi:
+    type: "yasb.wifi.WifiWidget"
+    options:
+      label: "<span>{wifi_icon}</span>"
+      label_alt: "<span>{wifi_icon}</span>"
+      ethernet_label: "<span>{wifi_icon}</span>"
+      ethernet_label_alt: "<span>{wifi_icon}</span>"
+      wifi_icons: ["\uE701", "\uE872", "\uE873", "\uE874", "\uE701"]
+      ethernet_icon: "\uE839"
+      get_exact_wifi_strength: false
+      update_interval: 10000
+  brightness:
+    type: "yasb.applications.ApplicationsWidget"
+    options:
+      class_name: "brightness"
+      label: "{data}"
+      tooltip: true
+      app_list:
+        - icon: "\uE706"
+          name: "Ekran parlaklığı"
+          launch: "%WIN11KIT_BRIGHTNESS%"
+  volume:
+    type: "yasb.volume.VolumeWidget"
+    options:
+      label: "<span>{icon}</span>{level}"
+      label_alt: "<span>{icon}</span>"
+      mute_text: "Kapalı"
+      slider_beep: false
+      icons: ["\uE74F", "\uE992", "\uE993", "\uE994", "\uE995"]
+  battery:
+    type: "yasb.battery.BatteryWidget"
+    options:
+      label: "<span>{icon}</span>{percent}%"
+      label_alt: "<span>{icon}</span>{time_remaining}"
+      time_remaining_unlimited_icon: "Prizde"
+      update_interval: 30000
+      charging_options: {icon_format: "{charging_icon}", blink_charging_icon: false}
+      status_icons:
+        icon_charging: "\uEA93"
+        icon_critical: "\uE851"
+        icon_low: "\uE852"
+        icon_medium: "\uE855"
+        icon_high: "\uE859"
+        icon_full: "\uE83F"

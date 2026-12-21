@@ -169,8 +169,15 @@ namespace DesktopPanel
             return app;
         }
 
+        internal static Settings LoadSettings(string[] args)
+        {
+            var config = Settings.Load(Path.Combine(Root, "config", "panel.json"));
+            if (args.Contains("--raycast")) config.Search = "raycast";
+            return config;
+        }
+
         [STAThread]
-        private static int Main()
+        private static int Main(string[] args)
         {
             bool first;
             using (var instance = new Mutex(true, @"Local\Win11Kit.DesktopPanel.Preview", out first))
@@ -178,7 +185,7 @@ namespace DesktopPanel
                 if (!first) return 0;
                 try
                 {
-                    var config = Settings.Load(Path.Combine(Root, "config", "panel.json"));
+                    var config = LoadSettings(args);
                     var pins = new Pins(Path.Combine(Root, "state", "pins.json"));
                     var app = CreateApp();
                     using (var controller = new Controller(config, pins, false))

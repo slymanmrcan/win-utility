@@ -1,4 +1,8 @@
 [
+  { "kategori": "Masaüstü", "ad": "Raycast", "winget": ["9PFXXSHC64H3"], "secili": false, "not": "Uygulama ve dosya arama · Microsoft Store" },
+  { "kategori": "Masaüstü", "ad": "YASB", "winget": ["AmN.yasb"], "secili": false, "not": "Üst bilgi çubuğu · saat, ses ve sistem durumu" },
+  { "kategori": "Masaüstü", "ad": "AutoHotkey v2", "winget": ["AutoHotkey.AutoHotkey"], "secili": false, "not": "Kısayol betiklerini çalıştırır. Tuşları kendiliğinden değiştirmez." },
+
   { "kategori": "Temel araçlar", "ad": "7-Zip",            "winget": ["7zip.7zip"],                   "secili": true,  "not": "zip, rar, 7z açar; hafif" },
   { "kategori": "Temel araçlar", "ad": "Everything",       "winget": ["voidtools.Everything"],        "secili": false, "not": "anında dosya arama; Raycast kullanıyorsan gerek yok" },
   { "kategori": "Temel araçlar", "ad": "Notepad++",        "winget": ["Notepad++.Notepad++"],         "secili": true,  "not": "hafif metin / kod editörü" },
@@ -11,6 +15,25 @@
   { "kategori": "Temel araçlar", "ad": "ShareX",           "winget": ["ShareX.ShareX"],               "secili": false, "not": "ekran görüntüsü / ekran kaydı" },
   { "kategori": "Temel araçlar", "ad": "VS Code",          "winget": ["Microsoft.VisualStudioCode"],  "secili": false, "not": "kod editörü" },
   { "kategori": "Temel araçlar", "ad": "PowerToys",        "winget": ["Microsoft.PowerToys"],         "secili": false, "not": "Microsoft'un ek araçları (biraz RAM yer)" },
+  { "kategori": "Temel araçlar", "ad": "Google Chrome", "winget": ["Google.Chrome"], "secili": false, "not": "Web tarayıcısı" },
+  { "kategori": "Temel araçlar", "ad": "Bitwarden", "winget": ["Bitwarden.Bitwarden"], "secili": false, "not": "Parola yöneticisi" },
+  { "kategori": "Temel araçlar", "ad": "LocalSend", "winget": ["LocalSend.LocalSend"], "secili": false, "not": "Aynı ağdaki telefon, Mac ve bilgisayarlarla dosya paylaşımı" },
+
+  { "kategori": "Ofis ve iletişim", "ad": "LibreOffice", "winget": ["TheDocumentFoundation.LibreOffice"], "secili": false, "not": "Belge, hesap tablosu ve sunum" },
+  { "kategori": "Ofis ve iletişim", "ad": "Notion", "winget": ["Notion.Notion"], "secili": false, "not": "Notlar ve proje takibi" },
+  { "kategori": "Ofis ve iletişim", "ad": "Obsidian", "winget": ["Obsidian.Obsidian"], "secili": false, "not": "Yerel Markdown notları" },
+  { "kategori": "Ofis ve iletişim", "ad": "Telegram", "winget": ["Telegram.TelegramDesktop"], "secili": false, "not": "Masaüstünde mesajlaşma" },
+  { "kategori": "Ofis ve iletişim", "ad": "Zoom Workplace", "winget": ["Zoom.Zoom"], "secili": false, "not": "Görüntülü görüşme ve toplantı" },
+
+  { "kategori": "Tasarım ve medya", "ad": "OBS Studio", "winget": ["OBSProject.OBSStudio"], "secili": false, "not": "Ekran kaydı ve canlı yayın" },
+  { "kategori": "Tasarım ve medya", "ad": "Audacity", "winget": ["Audacity.Audacity"], "secili": false, "not": "Ses kaydı ve düzenleme" },
+  { "kategori": "Tasarım ve medya", "ad": "paint.net", "winget": ["dotPDN.PaintDotNet"], "secili": false, "not": "Resim ve fotoğraf düzenleme" },
+  { "kategori": "Tasarım ve medya", "ad": "Figma", "winget": ["Figma.Figma"], "secili": false, "not": "Arayüz tasarımı ve prototip" },
+
+  { "kategori": "Geliştirme", "ad": "Windows Terminal", "winget": ["Microsoft.WindowsTerminal"], "secili": false, "not": "Sekmeli terminal" },
+  { "kategori": "Geliştirme", "ad": "GitHub Desktop", "winget": ["GitHub.GitHubDesktop"], "secili": false, "not": "Git depolarını görsel olarak yönet" },
+  { "kategori": "Geliştirme", "ad": "Node.js LTS", "winget": ["OpenJS.NodeJS.LTS"], "secili": false, "not": "JavaScript çalışma ortamı ve npm" },
+  { "kategori": "Geliştirme", "ad": "Python 3.13", "winget": ["Python.Python.3.13"], "secili": false, "not": "Python betikleri ve geliştirme araçları" },
 
   { "kategori": "Oyun", "ad": "Oyun kütüphaneleri (VC++ 2015-2022 + DirectX)",
     "winget": ["Microsoft.VCRedist.2015+.x64", "Microsoft.VCRedist.2015+.x86", "Microsoft.DirectX"],
@@ -31,5 +54,8 @@
   { "kategori": "Sistem / bakım", "ad": "Bulk Crap Uninstaller", "winget": ["Klocman.BulkCrapUninstaller"],      "secili": true,  "not": "programları kalıntısız, toplu kaldırma" },
   { "kategori": "Sistem / bakım", "ad": "CPU-Z",                 "winget": ["CPUID.CPU-Z"],                      "secili": false, "not": "işlemci / RAM bilgisi" },
   { "kategori": "Sistem / bakım", "ad": "Autoruns",              "winget": ["Microsoft.Sysinternals.Autoruns"],  "secili": false, "not": "açılışta çalışan her şey (ileri seviye)" },
-  { "kategori": "Sistem / bakım", "ad": "Process Lasso",         "winget": ["BitSum.ProcessLasso"],              "secili": false, "not": "zayıf işlemcide anlık takılmaları azaltır" }
+  { "kategori": "Sistem / bakım", "ad": "Process Lasso",         "winget": ["BitSum.ProcessLasso"],              "secili": false, "not": "zayıf işlemcide anlık takılmaları azaltır" },
+  { "kategori": "Sistem / bakım", "ad": "WinDirStat", "winget": ["WinDirStat.WinDirStat"], "secili": false, "not": "Klasörlerin kapladığı alanı görselleştirir" },
+  { "kategori": "Sistem / bakım", "ad": "Process Explorer", "winget": ["Microsoft.Sysinternals.ProcessExplorer"], "secili": false, "not": "Çalışan işlemler ve açık dosyalar" },
+  { "kategori": "Sistem / bakım", "ad": "Rufus", "winget": ["Rufus.Rufus"], "secili": false, "not": "Önyüklenebilir USB hazırlama aracı" }
 ]
