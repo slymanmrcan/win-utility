@@ -5,6 +5,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Pruva, formerly Win11 Kit, now ships as a single x64 Windows executable with a
+  multi-resolution sail icon. Its home window offers setup, the desktop layout,
+  the standalone dock and brightness controls. Only setup requests elevation.
+- The editable ZIP remains available. Both downloads have SHA-256 files. The EXE
+  uses embedded catalogs and keeps its run logs under `%LOCALAPPDATA%\Pruva`.
+
 ## [1.2.0] - 2026-12-21
 
 ### Added

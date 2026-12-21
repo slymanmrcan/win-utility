@@ -1,5 +1,5 @@
 @echo off
-title Win11 Kit
+title Pruva
 cd /d "%~dp0"
 
 if not exist "%~dp0win11-kit.ps1" (
@@ -11,5 +11,5 @@ if not exist "%~dp0win11-kit.ps1" (
     exit /b 1
 )
 
-echo Win11 Kit aciliyor... Yonetici izni sorulunca "Evet" de.
+echo Pruva aciliyor... Yonetici izni sorulunca "Evet" de.
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0win11-kit.ps1"

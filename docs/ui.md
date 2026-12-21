@@ -1,4 +1,8 @@
-# Win11 Kit UI
+# Pruva UI
+
+The [single-file launcher](../modules/pruva/README.md) has four keyboard-accessible
+actions. Only setup opens the elevated installer. Both delivery formats use the same
+WinForms view. The native host supplies its icon and catalogs in `$PruvaData`.
 
 Codex maintains the installer screens and the standalone desktop panel. The two have
 different jobs. A person preparing a PC needs to see what will change and how to recover.
@@ -61,7 +65,8 @@ clears all four sections first. Both preserve the restore point preference. The 
 indicator follows the two checkboxes. Counts, filters, the worker and confirmation use
 the existing cards once each. See [package sources](system.md#run-order).
 
-After a completed run with both selected, even if an install failed, **Masaustu.bat
+In the EXE, the preset points back to **Masaüstü düzeni** on the home window.
+In the ZIP, after a completed run with both selected, even if an install failed, **Masaustu.bat
 dosyasını göster** selects the launcher in Explorer. Cancellation, missing results and
 missing files hide the button. The installer never runs the panel or its build. The
 [separate launcher](../modules/desktop-layout/README.md) checks its prerequisites.

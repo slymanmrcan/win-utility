@@ -32,6 +32,7 @@ $RECYCLE.BIN/
 bin/
 obj/
 *.pdb
+/Pruva.exe
 
 # --- Logs, run records, temporary files ---
 # The installer writes one log per run to kayitlar/ next to win11-kit.ps1.

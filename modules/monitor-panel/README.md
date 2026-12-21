@@ -34,7 +34,7 @@ a path without spaces for the YASB 2.0.9 application launcher.
       tooltip: true
       app_list:
         - icon: "\uE706"
-          name: "Win11 Kit · Ekran parlaklığı"
+          name: "Pruva · Ekran parlaklığı"
           launch: 'C:\Tools\MonitorPanel.exe'
 ```
 

@@ -27,7 +27,7 @@ Shared task board. Rules for using it are in `AGENTS.md`.
 
 | ID | Description | Agent | Branch | Affected Modules | Status |
 |---|---|---|---|---|---|
-| — | Nothing waiting for review. | — | — | — | — |
+| CX-012 | [Pruva.exe](modules/pruva/README.md) and sail icon. Four standard-user home actions, elevation only for setup. [Host](docs/system.md#startup) supplies embedded catalogs and icon in `$PruvaData`. [UI](docs/ui.md) directs EXE users back to the home window. No worker contract or default changes. Isolated host, ZIP, UI, mock and panel tests passed. Real UAC, installs, desktop launch and brightness changes remain unverified. | Codex | `codex/pruva-exe` | launcher, installer, desktop layout, release | Ready for review |
 
 ## Completed
 

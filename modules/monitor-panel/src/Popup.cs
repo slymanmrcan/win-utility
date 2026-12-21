@@ -119,7 +119,7 @@ namespace MonitorPanel
                 try { Process.Start(new ProcessStartInfo(Hardware.AsusPanel) { UseShellExecute = false }); }
                 catch (Exception)
                 {
-                    MessageBox.Show("ASUS paneli açılamadı. Monitör Paneli kurulumunu kontrol et.", "Win11 Kit");
+                    MessageBox.Show("ASUS paneli açılamadı. Monitör Paneli kurulumunu kontrol et.", "Pruva");
                 }
             }
             Window.Close();

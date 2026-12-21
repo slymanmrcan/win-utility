@@ -1,5 +1,6 @@
 ﻿#Requires -Version 5.1
 # Standalone launcher. The installer never runs this file.
+param([switch]$FromPruva)
 $ErrorActionPreference = 'Stop'
 
 function New-LayoutPlan([string]$Modules, [string]$ProgramFiles, [bool]$Raycast) {
@@ -30,7 +31,7 @@ try {
         Where-Object { $_.PackageFamilyName -eq 'Raycast.Raycast_qypenmj9wpt2a' }
     $plan = New-LayoutPlan $modules $env:ProgramFiles ([bool]$raycast)
     if (!(Test-Path -LiteralPath $plan.Bar.FileName -PathType Leaf)) {
-        throw 'YASB bulunamadı. Win11 Kit içinde Uygulama kur bölümünden YASB seçip kur.'
+        throw 'YASB bulunamadı. Pruva içinde Kurulum ve bakım bölümünden YASB seçip kur.'
     }
     $session = [Diagnostics.Process]::GetCurrentProcess().SessionId
     $running = @(Get-Process -Name yasb,DesktopPanel -ErrorAction SilentlyContinue |
@@ -40,7 +41,7 @@ try {
     }
     foreach ($module in 'desktop-ui','monitor-panel') {
         $build = Join-Path $modules "$module\Build.bat"
-        if (Test-Path -LiteralPath $build -PathType Leaf) {
+        if (!$FromPruva -and (Test-Path -LiteralPath $build -PathType Leaf)) {
             & $build
             if ($LASTEXITCODE) { throw "$module derlenemedi." }
         }
@@ -49,9 +50,12 @@ try {
         if (!(Test-Path -LiteralPath $file -PathType Leaf)) { throw "Dosya bulunamadı: $file. ZIP'in tamamını çıkar." }
     }
     $bar = [Diagnostics.Process]::Start($plan.Bar)
-    if ($bar.WaitForExit(1200)) { throw 'YASB açılamadı. modules\desktop-layout\yasb\yasb.log dosyasına bak.' }
+    if ($bar.WaitForExit(1200)) { throw "YASB açılamadı. Kayıt dosyasına bak. $($plan.Folder)\yasb.log" }
     [void][Diagnostics.Process]::Start($plan.Dock)
 } catch {
-    Write-Host $_.Exception.Message -ForegroundColor Yellow
+    if ($FromPruva) {
+        Add-Type -AssemblyName System.Windows.Forms
+        [void][Windows.Forms.MessageBox]::Show($_.Exception.Message, 'Pruva', 'OK', 'Information')
+    } else { Write-Host $_.Exception.Message -ForegroundColor Yellow }
     exit 1
 }

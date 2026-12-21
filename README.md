@@ -1,7 +1,7 @@
-<h1 align="center">Win11 Kit</h1>
+<h1 align="center">Pruva</h1>
 
 <p align="center">
-  Windows 11'de uygulama kur, gereksiz dosyaları temizle ve performans ayarlarını tek pencereden yönet.
+  Windows 11 için kurulum, bakım ve masaüstü araçları. Önceki adı Win11 Kit.
 </p>
 
 <p align="center">
@@ -20,18 +20,23 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/installer.png" width="880" alt="Win11 Kit kurulum ekranında seçili uygulamalar, işlem kategorileri ve geri yükleme seçeneği">
+  <img src="docs/screenshots/pruva.png" width="506" alt="Pruva ana ekranında kurulum, masaüstü düzeni, sol panel ve ekran parlaklığı">
 </p>
 
 ## İndir
 
-[Son sürümden](https://github.com/slymanmrcan/win-utility/releases/latest) adı
-`windows-x64.zip` ile biten dosyayı indir ve tamamını klasöre çıkar. İki bağımsız panel
-derlenmiş olarak gelir. Kurucuyu çalıştırmadan da panelleri açabilirsin.
+[Sürümler](https://github.com/slymanmrcan/win-utility/releases/latest) sayfasında **Pruva.exe**
+bulunan paketlerde yalnızca bu dosyayı indirip çift tıklaman yeterli. Ana ekran normal kullanıcı
+olarak açılır. **Kurulum ve bakım** yönetici izni ister. **Masaüstü düzeni**, **Sol panel** ve
+**Ekran parlaklığı** için Pruva'yı yönetici olarak çalıştırma.
 
-İndirmeyi doğrulamak için aynı sürümdeki `.sha256` dosyasını da indir. PowerShell'de
-`Get-FileHash .\Win11-Kit-v1.2.0-windows-x64.zip -Algorithm SHA256` komutunun verdiği değeri
-dosyadaki ilk değerle karşılaştır. Başka bir sürüm için dosya adını değiştir.
+Uygulama listelerini düzenlemek istiyorsan veya eski bir sürüm kullanıyorsan adı
+`windows-x64.zip` ile biten paketi indir, tamamını klasöre çıkar ve `Baslat.bat` dosyasını aç.
+Win11 Kit v1.2.0 ve önceki sürümlerde tek dosyalık başlatıcı yok.
+
+Dosyalar dijital imzasızdır. İndirdiğin dosyaya ait `.sha256` dosyasını aynı sürümden indir.
+PowerShell'de `Get-FileHash .\Pruva.exe -Algorithm SHA256` komutunun verdiği değeri
+dosyadaki ilk değerle karşılaştır. ZIP kullandıysan komutta ZIP'in adını yaz.
 
 ## Ne yapar
 
@@ -47,11 +52,13 @@ disk HDD ise SysMain kapatma işaretli gelir.
 
 ## Kullanım
 
-Terminal bilgisi gerekmez, her şey pencereden yapılır.
+<p align="center">
+  <img src="docs/screenshots/installer.png" width="880" alt="Pruva kurulum ekranında uygulamalar, masaüstü düzeni ve geri yükleme seçeneği">
+</p>
 
-1. Bu klasörü Windows bilgisayara kopyala (USB, bulut, ne olursa). Zip olarak geldiyse **önce klasöre çıkar**.
-2. `Baslat.bat` dosyasına çift tıkla, yönetici izni sorulunca **Evet** de.
-   (Bir anlığına siyah pencere görünüp kapanır, normal.)
+1. `Pruva.exe` dosyasını Windows 11 x64 bilgisayara kopyala. Programları indirmek için internete bağlan.
+2. **Kurulum ve bakım** bölümünü açıp yönetici iznini onayla. ZIP sürümünde aynı ekrana
+   `Baslat.bat` ile ulaşabilirsin.
 3. Sol menüden bölüm seç. Uygulama kartına veya işlem satırına tıklayarak seçim yap.
    **Ctrl+F** ile o bölümde ad veya açıklama ara. **Seçilenler** yalnızca işaretlediklerini gösterir.
    **Tümünü göster** ile filtreyi kaldırabilirsin. Arama ve bölüm değişiklikleri seçimlerini korur.
@@ -63,9 +70,8 @@ Terminal bilgisi gerekmez, her şey pencereden yapılır.
    hemen üstündeki sarı satırlar hangi adım olduğunu ve nedenini yazar.
 5. Bitince **Yeniden başlat** düğmesine bas.
 
-Sürüm dosyaları dijital imzasızdır. Windows bir uyarı gösterirse indirme kaynağını ve
-ZIP'in SHA-256 değerini kontrol et. Kaynağından emin değilsen dosyayı çalıştırma.
-Arkada siyah bir pencere açık kalırsa kapatma. Program onunla birlikte çalışıyor.
+Kaynağından emin değilsen dosyayı çalıştırma. ZIP sürümünde arkada siyah bir pencere
+açık kalırsa kapatma. Program onunla birlikte çalışıyor.
 
 Kaynak kodu indirdiysen yalnızca görünümü denemek için proje klasöründe PowerShell'i açıp
 `powershell.exe -NoProfile -STA -File .\tests\Test-InstallerUI.ps1 -Show` komutunu çalıştır.
@@ -76,34 +82,33 @@ Kaynak kodu indirdiysen yalnızca görünümü denemek için proje klasöründe 
 
 ### Hazır masaüstü düzeni
 
-Hazır düzen `v1.2.0` ile geldi. `Masaustu.bat` dosyasının çalışması için ZIP'ten
-çıkardığın klasörün tamamını bilgisayarında sakla.
-
-1. İnternete bağlan ve `Baslat.bat` dosyasını aç. **Uygulama kur → Masaüstü düzeni**
+1. **Kurulum ve bakım** ekranında **Uygulama kur → Masaüstü düzeni**
    altında **Yalnızca düzen**, tüm bölümlerdeki seçimleri temizleyip sadece **Raycast**
    ve **YASB** kutularını işaretler. Geri yükleme tercihini korur. **Seçime ekle** ise
    diğer işaretleri korur. İki uygulamayı ayrı ayrı da seçebilirsin.
 2. **Başlat** ile onaylayınca WinGet uygulamaları indirir. Raycast için Microsoft Store
    kaynağını, diğerleri için WinGet kataloğunu kullanır. Mağaza engelliyse Raycast
    kurulamayabilir. Bu durumda günlükte [mağaza bağlantısını](https://apps.microsoft.com/detail/9PFXXSHC64H3)
-   bulabilirsin. Kurulum dosyaları ZIP'e dahil değildir.
-3. Sonuçta **Masaustu.bat dosyasını göster** düğmesine bas. Açılan klasörde seçili dosyaya
-   normal kullanıcı olarak çift tıkla. YASB veya sol panel zaten açıksa önce kendi
-   menüsünden çık. Yeniden başlattıktan sonra düzeni açmak için yalnızca `Masaustu.bat` yeter.
+   bulabilirsin. Üçüncü taraf uygulamaların yükleyicileri pakete dahil değildir.
+3. Pruva ana ekranından **Masaüstü düzeni** seçeneğine tıkla. ZIP sürümünde
+   **Masaustu.bat dosyasını göster** düğmesine basıp seçili dosyaya çift tıkla.
+   YASB veya sol panel zaten açıksa önce kendi menüsünden çık.
 
 Üstte sanal masaüstleri, etkin uygulama, saat, işlemci, bellek, ağ, parlaklık, ses ve pil
 görünür. Güneş simgesi monitör panelini açar. Soldaki panelin büyüteci Raycast kuruluysa
 onu, yoksa paketle gelen ayarlarda Windows aramasını açar.
 
 İki panelden çıkmak için sol panelde **… → Exit panel** seç ve sistem tepsisinden
-YASB'yi kapat. Hazır düzen ayrı bir YASB profili kullanır. Win11 Kit otomatik başlatma
+YASB'yi kapat. Hazır düzen ayrı bir YASB profili kullanır. Pruva otomatik başlatma
 eklemez, görev çubuğunu gizlemez, kişisel kısayollarını veya sabitlediğin uygulamaları
 başka bilgisayara taşımaz. AutoHotkey'i ayrıca seçmek yalnızca programı kurar.
 
 ### Panelleri ayrı kullanma
 
-İki panel de kurucudan bağımsız çalışır. Aşağıdaki görüntülerde örnek uygulamalar ve
-ekran değerleri kullanıldı.
+Pruva ana ekranından **Sol panel** veya **Ekran parlaklığı** seçeneğini açabilirsin.
+İlk kullanımda panel dosyaları `%LOCALAPPDATA%\Pruva` altında pakete özel klasöre çıkar.
+Sonraki açılışlar aynı dosyaları ve sabitlenmiş simgeleri kullanır. Yeni paket kendi
+klasörünü oluşturur. Aşağıdaki dosya yolları ZIP sürümü içindir.
 
 <p align="center">
   <img src="docs/screenshots/desktop-panel.png" height="333" alt="Solda çalışan uygulamaları ve sistem kısayollarını gösteren dikey panel">
@@ -169,7 +174,8 @@ Kaldırılan bir uygulamayı geri istersen Microsoft Store'dan tekrar kurabilirs
 
 ## Listeyi değiştirmek
 
-Listeler `ayarlar/` klasöründe, düz JSON dosyaları:
+EXE kendi listelerini kullanır. Değişiklik yapmak için ZIP sürümündeki
+`ayarlar/` klasörünü düzenle ve `Baslat.bat` ile çalıştır.
 
 - `uygulamalar.json`: kurulacak programlar. Yeni program eklemek için Windows'ta `winget search programadı`
   yazıp çıkan **Id**'yi `"winget": ["Id"]` olarak ekle. `"secili": true` olanlar baştan işaretli gelir.
@@ -178,7 +184,8 @@ Listeler `ayarlar/` klasöründe, düz JSON dosyaları:
 
 ## Notlar
 
-- Her çalıştırmanın kaydı `kayitlar/` klasörüne yazılır (bitince **Kaydı aç** düğmesiyle de açılır).
+- Kayıtları **Kaydı aç** düğmesinden bulabilirsin. EXE sürümünde kayıtlar
+  `%LOCALAPPDATA%\Pruva\kayitlar` altında, ZIP sürümünde `kayitlar/` klasöründedir.
   Hata bildirirken yalnızca ilgili satırları paylaş. Bilgisayar adını, kullanıcı adını ve kişisel
   dosya yollarını önce gizle.
 - Ayarlar Windows'a giriş yaptığın hesaba uygulanır. Yönetici izni sorulduğunda başka bir hesabın
@@ -203,5 +210,5 @@ Tüm proje alanlarında [topluluk kuralları](https://github.com/slymanmrcan/win
 ## Geliştirme ve lisans
 
 Kaynak depoda `powershell.exe -NoProfile -File .\scripts\Build-Release.ps1` komutu testleri
-çalıştırır, iki paneli derler ve `dist` klasörüne ZIP ile SHA-256 dosyasını yazar.
+çalıştırır, panelleri derler ve `dist` klasörüne `Pruva.exe`, ZIP ve iki SHA-256 dosyasını yazar.
 Bu işlem gerçek kurulumu başlatmaz. Proje [MIT lisanslıdır](LICENSE).

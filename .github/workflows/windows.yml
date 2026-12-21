@@ -29,6 +29,8 @@ jobs:
           path: |
             dist/*.zip
             dist/*.zip.sha256
+            dist/Pruva.exe
+            dist/Pruva.exe.sha256
           if-no-files-found: error
           retention-days: 14
 
@@ -53,10 +55,11 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          zip="Win11-Kit-$GITHUB_REF_NAME-windows-x64.zip"
+          zip="Pruva-$GITHUB_REF_NAME-windows-x64.zip"
           [[ -f "$zip" && -f "$zip.sha256" ]]
           sha256sum --check --strict "$zip.sha256"
+          sha256sum --check --strict Pruva.exe.sha256
           [[ "$(gh api "repos/$GH_REPO/commits/main" --jq .sha)" == "$GITHUB_SHA" ]]
-          gh release create "$GITHUB_REF_NAME" "$zip" "$zip.sha256" \
-            --verify-tag --title "Win11 Kit $GITHUB_REF_NAME" \
-            --notes "Windows 11 x64 için **$zip** dosyasını indir ve klasöre çıkar. Kurulum için Baslat.bat dosyasını, bağımsız paneller için modules klasöründeki başlatıcıları kullan. Ayrıntılar README.md dosyasında."
+          gh release create "$GITHUB_REF_NAME" Pruva.exe Pruva.exe.sha256 "$zip" "$zip.sha256" \
+            --verify-tag --title "Pruva $GITHUB_REF_NAME" \
+            --notes "Windows 11 x64 için **Pruva.exe** dosyasını indir ve çift tıkla. Uygulamaları seçmek için **Kurulum ve bakım** bölümünü aç. Listeleri kendin düzenlemek istersen **$zip** dosyasını klasöre çıkarıp Baslat.bat ile başlat. Her iki paket de dijital imzasızdır."

@@ -11,6 +11,12 @@ under [Pending Windows checks](#pending-windows-checks).
 
 ## Startup
 
+CX-012 adds a [Pruva.exe host](../modules/pruva/README.md). Its setup child receives
+the script, icon and catalogs from embedded resources. It skips the console and
+recursive unblocking steps and puts logs in `%LOCALAPPDATA%\Pruva\kayitlar`.
+The worker keeps the existing restore point and power plan names for compatibility.
+The table below describes the editable ZIP.
+
 | Step | Where | What happens | Failure |
 |---|---|---|---|
 | Launch | `Baslat.bat` | Checks that `win11-kit.ps1` is next to it, then runs `powershell.exe -NoProfile -ExecutionPolicy Bypass -File`. | Script missing (zip not extracted): prints a hint, exits with code 1. |

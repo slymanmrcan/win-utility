@@ -1,6 +1,6 @@
 # Optional desktop layout
 
-Run `Masaustu.bat` from the extracted kit as a regular Windows 11 x64 user. Keep
+Click **Masaüstü düzeni** in Pruva or run `Masaustu.bat` from the extracted ZIP as a regular Windows 11 x64 user. Keep
 the folder writable and together. The launcher requires YASB at its default
 `%ProgramFiles%\YASB\yasb.exe` path. The installer can select Raycast and YASB
 together or separately. The launcher also works with existing installations.

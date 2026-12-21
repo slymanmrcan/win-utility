@@ -1,5 +1,5 @@
 ﻿<#
-    Win11 Kit - zayıf bilgisayarlar için kurulum, temizlik ve hızlandırma aracı
+    Pruva - Windows 11 installer and maintenance tools (formerly Win11 Kit)
 
     Kullanım : Baslat.bat dosyasına çift tıkla (yönetici izni ister). Her şey pencereden yapılır.
     Listeler : ayarlar\uygulamalar.json      -> kurulacak programlar (winget)
@@ -13,14 +13,14 @@
     runspace'te ($IsciKodu) yapılır, pencere donmasın diye. İkisi $Sync tablosu üzerinden konuşur.
 #>
 
-$Surum = '1.2.0'
+$Surum = '1.3.0'
 $ErrorActionPreference = 'Continue'
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 [System.Windows.Forms.Application]::EnableVisualStyles()
 
 function Show-Mesaj([string]$Metin, [string]$Tur = 'Information') {
-    [void][System.Windows.Forms.MessageBox]::Show($Metin, 'Win11 Kit',
+    [void][System.Windows.Forms.MessageBox]::Show($Metin, 'Pruva',
         [System.Windows.Forms.MessageBoxButtons]::OK, [System.Windows.Forms.MessageBoxIcon]$Tur)
 }
 
@@ -33,24 +33,26 @@ if (-not $kimlik.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator
         Start-Process -FilePath 'powershell.exe' -Verb RunAs -WindowStyle Hidden -ErrorAction Stop `
             -ArgumentList "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$PSCommandPath`""
     } catch {
-        Show-Mesaj 'Yönetici izni verilmedi. Win11 Kit, sistem ayarlarını değiştirebilmek için yönetici izni ister.' 'Warning'
+        Show-Mesaj 'Yönetici izni verilmedi. Pruva, sistem ayarlarını değiştirebilmek için yönetici izni ister.' 'Warning'
     }
     exit
 }
 
-# Konsol penceresini gizle (gizlenemezse kullanıcı ne olduğunu bilsin)
-Write-Host 'Win11 Kit penceresi açılıyor. Bu siyah pencereyi kapatma, program da kapanır.'
-try {
-    Add-Type -Namespace W11Kit -Name Konsol -ErrorAction Stop -MemberDefinition @'
+# The native host has no console and supplies the catalogs and icon from its own resources.
+if ($PruvaData) {
+    $Kok = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'Pruva'
+} else {
+    Write-Host 'Pruva açılıyor. Bu siyah pencereyi kapatma, program da kapanır.'
+    try {
+        Add-Type -Namespace W11Kit -Name Konsol -ErrorAction Stop -MemberDefinition @'
 [DllImport("kernel32.dll")] public static extern System.IntPtr GetConsoleWindow();
 [DllImport("user32.dll")] public static extern bool ShowWindow(System.IntPtr hWnd, int nCmdShow);
 '@
-    [void][W11Kit.Konsol]::ShowWindow([W11Kit.Konsol]::GetConsoleWindow(), 0)
-} catch {}
-
-$Kok = $PSScriptRoot
-# İnternetten inen dosyalardaki "engellendi" işaretini kaldır
-Get-ChildItem -Path $Kok -Recurse -File -ErrorAction SilentlyContinue | Unblock-File -ErrorAction SilentlyContinue
+        [void][W11Kit.Konsol]::ShowWindow([W11Kit.Konsol]::GetConsoleWindow(), 0)
+    } catch {}
+    $Kok = $PSScriptRoot
+    Get-ChildItem -Path $Kok -Recurse -File -ErrorAction SilentlyContinue | Unblock-File -ErrorAction SilentlyContinue
+}
 
 # ==================================================================
 #  ORTAK KOD: hem pencere hem arka plan işçisi bunu yükler
@@ -797,7 +799,7 @@ $IsciKodu = {
         })
         $Sync.Toplam = [int][bool]$Secim.GeriYukleme + $secKaldir.Count + $secHiz.Count + $kurulacak.Count + $secTemiz.Count
 
-        Baslik "Win11 Kit $(Get-Date -Format 'dd.MM.yyyy HH:mm')"
+        Baslik "Pruva $(Get-Date -Format 'dd.MM.yyyy HH:mm')"
         Bilgi "$($Sistem.Islemci) | RAM $($Sistem.RamGB) GB | Disk $($Sistem.DiskTuru) | $($Sistem.Windows)"
         Kayit "         Bilgisayar: $env:COMPUTERNAME"
         Kayit '         Ayar satırları:  ~ değişti (eski -> yeni)   + önceden yoktu   = zaten böyleydi, dokunulmadı'
@@ -855,7 +857,9 @@ function Read-Json([string]$Dosya) {
     $yol = Join-Path $Kok $Dosya
     try {
         # PS 5.1'de ConvertFrom-Json'u boru (|) ile kullanmak diziyi tek nesne yapıyor, o yüzden -InputObject
-        $metin = Get-Content -LiteralPath $yol -Raw -Encoding UTF8 -ErrorAction Stop
+        $metin = if ($PruvaData) { $PruvaData[$Dosya] } else {
+            Get-Content -LiteralPath $yol -Raw -Encoding UTF8 -ErrorAction Stop
+        }
         return (ConvertFrom-Json -InputObject $metin -ErrorAction Stop)
     } catch {
         throw "$Dosya okunamadı: $($_.Exception.Message)"
@@ -1254,7 +1258,8 @@ function New-LayoutCard($List) {
         $title = if ($view.LayoutSelected) { 'Masaüstü düzeni seçildi' } else { 'Masaüstü düzeni' }
         Draw-UiText $g $title $appTitle $colors.Blue 83 10 $textWidth 26
         Draw-UiText $g 'Raycast + YASB  ·  Üst çubuk ve sol panel' $small $colors.Text 83 36 $textWidth 22
-        Draw-UiText $g 'Kurulumdan sonra Masaustu.bat ile aç.' $small $colors.Muted 83 58 $textWidth 22
+        $hint = if ($PruvaData) { 'Kurulumdan sonra Pruva ana ekranından aç.' } else { 'Kurulumdan sonra Masaustu.bat ile aç.' }
+        Draw-UiText $g $hint $small $colors.Muted 83 58 $textWidth 22
     })
 }
 
@@ -1340,8 +1345,12 @@ function New-InstallerView {
     $form = [Windows.Forms.Form]::new()
     $form.AutoScaleMode = 'None'
     $form.StartPosition = 'CenterScreen'
-    $form.Text = "Win11 Kit $Surum"
-    $form.ShowIcon = $false
+    $form.Text = "Pruva  ·  Kurulum ve bakım  ·  $Surum"
+    $logo = if ($PruvaData) { $PruvaData.Icon } else {
+        $iconPath = Join-Path $Kok 'modules\pruva\Pruva.ico'
+        if (Test-Path -LiteralPath $iconPath) { [Drawing.Icon]::new($iconPath,48,48) }
+    }
+    if ($logo) { $form.Icon = $logo } else { $form.ShowIcon = $false }
     $screen = [Windows.Forms.Screen]::FromPoint([Windows.Forms.Cursor]::Position).WorkingArea
     $graphics = $form.CreateGraphics()
     try { $zoom = $graphics.DpiX / 96.0 } finally { $graphics.Dispose() }
@@ -1399,22 +1408,13 @@ function New-InstallerView {
     $sidebar.BackColor = $colors.Side
     $sekmeler.Controls.Add($sidebar)
     Set-UiBounds $sidebar 0 0 242 680 'Top,Bottom,Left'
-    $brand = New-UiLabel $sidebar 'Win11 Kit' (New-UiFont 23 'Segoe UI Semibold') $colors.Text
+    $brand = New-UiLabel $sidebar 'Pruva' (New-UiFont 25 'Segoe UI Semibold') $colors.Text
     Set-UiBounds $brand 69 27 108 41
     $version = New-UiLabel $sidebar "v$Surum" $small $colors.Muted
-    Set-UiBounds $version 181 32 58 34
+    Set-UiBounds $version 151 32 75 34
     $sidebar.Add_Paint({
         $g = $_.Graphics
-        $g.SmoothingMode = 'AntiAlias'
-        $g.ScaleTransform($zoom,$zoom)
-        $g.TranslateTransform(39,48)
-        $g.RotateTransform(-12)
-        Fill-UiBox $g ([Drawing.Color]::RoyalBlue) -15 -15 30 30 8
-        $g.RotateTransform(12)
-        Fill-UiBox $g $colors.Blue -10 -11 30 30 8
-        foreach ($x in -3,6) {
-            foreach ($y in -4,5) { Fill-UiBox $g $colors.Dark $x $y 7 7 1 }
-        }
+        if ($logo) { $g.DrawIcon($logo, [Drawing.Rectangle]::new((19*$zoom),(26*$zoom),(44*$zoom),(44*$zoom))) }
     })
     $section = New-UiLabel $sidebar 'İŞLEMLER' (New-UiFont 12 'Segoe UI Semibold') $colors.Muted
     Set-UiBounds $section 26 100 180 27
@@ -1679,14 +1679,16 @@ function Start-Isler {
 
 function Show-UiResult($State) {
     $btnYeniden.Visible = $State.Bitti -and -not $State.Iptal
-    $btnLayoutFolder.Visible = $btnYeniden.Visible -and $view.LayoutSelected -and
+    $btnLayoutFolder.Visible = !$PruvaData -and $btnYeniden.Visible -and $view.LayoutSelected -and
         (Test-Path -LiteralPath (Join-Path $Kok 'Masaustu.bat') -PathType Leaf)
     if (-not $State.Bitti) {
         $etiketDurum.Text = 'Beklenmeyen bir hata oldu. Kırmızı satırlara bak.'
     } elseif ($State.Iptal) {
         $etiketDurum.Text = 'Durduruldu. Seçilen işlemler başlatılmadı.'
     } elseif ($State.HataSayisi -eq 0) {
-        $etiketDurum.Text = 'İşlemler tamamlandı. Bilgisayarını yeniden başlatman önerilir.'
+        $etiketDurum.Text = if ($PruvaData -and $view.LayoutSelected) {
+            'İşlemler tamamlandı. Yeniden başlattıktan sonra Pruva ana ekranında Masaüstü düzeni seçeneğini aç.'
+        } else { 'İşlemler tamamlandı. Bilgisayarını yeniden başlatman önerilir.' }
     } else {
         $etiketDurum.Text = "Bitti. $($State.HataSayisi) işlem tam yapılamadı (kırmızı satırlar). Yeniden başlatman önerilir."
     }
@@ -1713,7 +1715,7 @@ function Update-Ilerleme {
     # İşçi bir şey soruyorsa pencerede sor
     if ($s.Soru -and ($null -eq $s.Cevap)) {
         $zamanlayici.Stop()
-        $r = [System.Windows.Forms.MessageBox]::Show($form, [string]$s.Soru, 'Win11 Kit',
+        $r = [System.Windows.Forms.MessageBox]::Show($form, [string]$s.Soru, 'Pruva',
             [System.Windows.Forms.MessageBoxButtons]::YesNo, [System.Windows.Forms.MessageBoxIcon]::Warning)
         $s.Cevap = ($r -eq [System.Windows.Forms.DialogResult]::Yes)
         $zamanlayici.Start()
@@ -1755,7 +1757,11 @@ try {
             $n4 = @($KutuTemiz  | Where-Object { $_.Checked }).Count
             if (($n1 + $n2 + $n3 + $n4) -eq 0) { Show-Mesaj 'Hiçbir şey seçmedin.'; return }
             $mesaj = "Kurulacak uygulama: $n1`nKaldırılacak: $n2`nHızlandırma ayarı: $n3`nTemizlik / bakım: $n4"
-            if ($view.LayoutSelected) { $mesaj += "`n`nRaycast + YASB seçildi. Kurulumdan sonra üst çubuk ve sol panel için Masaustu.bat dosyasını aç." }
+            if ($view.LayoutSelected) {
+                $mesaj += "`n`nRaycast + YASB seçildi. "
+                if ($PruvaData) { $mesaj += 'Kurulumdan sonra Pruva ana ekranından Masaüstü düzeni seçeneğini aç.' }
+                else { $mesaj += 'Kurulumdan sonra üst çubuk ve sol panel için Masaustu.bat dosyasını aç.' }
+            }
             $mesaj += "`n`nBaşlatılsın mı?"
             $c = [System.Windows.Forms.MessageBox]::Show($form, $mesaj, 'Onay',
                 [System.Windows.Forms.MessageBoxButtons]::YesNo, [System.Windows.Forms.MessageBoxIcon]::Question)
@@ -1783,7 +1789,7 @@ try {
 
     $form.Add_FormClosing({
         if ($script:Calisiyor) {
-            $r = [System.Windows.Forms.MessageBox]::Show($form, "İşlem hâlâ sürüyor. Şimdi kapatırsan yarıda kalır.`n`nYine de kapatılsın mı?", 'Win11 Kit',
+            $r = [System.Windows.Forms.MessageBox]::Show($form, "İşlem hâlâ sürüyor. Şimdi kapatırsan yarıda kalır.`n`nYine de kapatılsın mı?", 'Pruva',
                 [System.Windows.Forms.MessageBoxButtons]::YesNo, [System.Windows.Forms.MessageBoxIcon]::Warning)
             if ($r -ne [System.Windows.Forms.DialogResult]::Yes) { $_.Cancel = $true }
         }

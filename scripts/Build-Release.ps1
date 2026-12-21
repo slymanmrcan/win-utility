@@ -10,6 +10,7 @@ if ($PSVersionTable.PSEdition -ne 'Desktop' -or ![Environment]::Is64BitProcess) 
 }
 $root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
 $screenshots = @(
+    'docs/screenshots/pruva.png',
     'docs/screenshots/installer.png',
     'docs/screenshots/desktop-panel.png',
     'docs/screenshots/monitor-panel.png'
@@ -50,6 +51,11 @@ function Test-SourceFiles {
             }
             continue
         }
+        if ($file -eq 'modules/pruva/Pruva.ico') {
+            $bytes = [IO.File]::ReadAllBytes((Join-Path $root $file))
+            if ([BitConverter]::ToString($bytes,0,4) -ne '00-00-01-00') { throw 'Invalid Pruva icon.' }
+            continue
+        }
         $text = [IO.File]::ReadAllText((Join-Path $root $file))
         if ($text -match '(?i)-----BEGIN (?:[\w ]+ )?PRIVATE KEY-----|\bgh[pousr]_[a-z0-9]{30,}|github_pat_[a-z0-9_]{40,}|\b(?:AKIA|ASIA)[A-Z0-9]{16}\b|[a-z]:[\\/]+Users[\\/]+[^\\/\s]+|/(?:Users|home)/[\w.-]+/') {
             throw "Review possible credentials or a private profile path in $file."
@@ -65,7 +71,7 @@ function Test-SourceFiles {
 function New-ReleaseZip([string]$Tag) {
     # A fixed list keeps logs, test programs, local handovers and user pins out.
     $files = @(
-        'LICENSE', 'README.md', 'Baslat.bat', 'win11-kit.ps1',
+        'LICENSE', 'README.md', 'Baslat.bat', 'win11-kit.ps1', 'modules/pruva/Pruva.ico',
         'Masaustu.bat', 'modules/desktop-layout/Open.ps1',
         'modules/desktop-layout/yasb/config.yaml', 'modules/desktop-layout/yasb/styles.css',
         'ayarlar/uygulamalar.json', 'ayarlar/kaldirilacaklar.json',
@@ -78,7 +84,7 @@ function New-ReleaseZip([string]$Tag) {
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $out = Join-Path $root 'dist'
     [void][IO.Directory]::CreateDirectory($out)
-    $name = "Win11-Kit-$Tag-windows-x64.zip"
+    $name = "Pruva-$Tag-windows-x64.zip"
     $zip = Join-Path $out $name
     $temp = Join-Path $out ([guid]::NewGuid().ToString('N') + '.tmp')
     $archive = [IO.Compression.ZipFile]::Open($temp, 'Create')
@@ -111,6 +117,30 @@ function New-ReleaseZip([string]$Tag) {
     Write-Output "PASS $name ($($files.Count) files, SHA-256 $digest)"
 }
 
+function New-PruvaExecutable([string]$Tag) {
+    $compiler = Join-Path $env:SystemRoot 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
+    $engine = [Management.Automation.PowerShell].Assembly.Location
+    $version = $Tag.Substring(1)
+    $attributes = '[assembly: System.Reflection.AssemblyVersion("' + $version + '.0")]'
+    [void][IO.Directory]::CreateDirectory((Join-Path $root 'tmp'))
+    [IO.File]::WriteAllText((Join-Path $root 'tmp\PruvaVersion.cs'), $attributes, [Text.Encoding]::ASCII)
+    $exe = 'dist\Pruva.exe'
+    $zip = "dist\Pruva-$Tag-windows-x64.zip"
+    Invoke-CheckedProgram $compiler @(
+        '/nologo', '/noconfig', '/warnaserror', '/optimize+', '/platform:x64', '/codepage:65001',
+        '/target:winexe', "/out:$exe", '/win32manifest:modules\pruva\app.manifest',
+        '/win32icon:modules\pruva\Pruva.ico', '/resource:modules\pruva\Pruva.ico,Pruva.ico',
+        "/resource:$zip,Pruva.zip", "/r:$engine",
+        '/r:System.dll,System.Core.dll,System.Drawing.dll,System.Windows.Forms.dll,System.IO.Compression.dll',
+        'modules\pruva\Program.cs', 'modules\pruva\Home.cs', 'tmp\PruvaVersion.cs'
+    )
+    Invoke-CheckedProgram 'powershell.exe' @('-NoProfile', '-NonInteractive', '-STA', '-ExecutionPolicy', 'Bypass',
+        '-File', 'tests\Test-Pruva.ps1', '-Tag', $Tag)
+    $digest = (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash.ToLowerInvariant()
+    [IO.File]::WriteAllText((Join-Path $root "$exe.sha256"), "$digest  Pruva.exe" + [char]10, [Text.Encoding]::ASCII)
+    Write-Output "PASS Pruva.exe $Tag (SHA-256 $digest)"
+}
+
 Push-Location -LiteralPath $root
 try {
     $tag = Get-ReleaseTag
@@ -127,4 +157,5 @@ try {
         Invoke-CheckedProgram (Join-Path $module "bin\$test")
     }
     New-ReleaseZip $tag
+    New-PruvaExecutable $tag
 } finally { Pop-Location }

@@ -8,7 +8,11 @@ Add-Type -AssemblyName System.Drawing
 $Kok = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $tokens = $null
 $errors = $null
-$ast = [Management.Automation.Language.Parser]::ParseFile((Join-Path $Kok 'win11-kit.ps1'), [ref]$tokens, [ref]$errors)
+$ast = if ($PruvaData) {
+    [Management.Automation.Language.Parser]::ParseInput([Pruva.Package]::Installer(), [ref]$tokens, [ref]$errors)
+} else {
+    [Management.Automation.Language.Parser]::ParseFile((Join-Path $Kok 'win11-kit.ps1'), [ref]$tokens, [ref]$errors)
+}
 if ($errors.Count) { throw ($errors -join [Environment]::NewLine) }
 $include = @('Read-Json','Get-Tanimlar','Set-UiBounds','New-UiFont','New-UiLabel','Fill-UiBox',
     'Draw-UiText','New-UiArtwork','Draw-AppMark','Paint-UiButton','New-UiButton','Update-UiCounts','Update-UiList','Show-UiPage',
@@ -18,7 +22,7 @@ $functions = $ast.FindAll({ param($n)
 }, $true)
 if ($functions.Count -ne $include.Count) { throw 'Review the view function list.' }
 foreach ($function in $functions) { . ([scriptblock]::Create($function.Extent.Text)) }
-$Surum = '1.2.0'
+$Surum = '1.3.0'
 $Sistem = [pscustomobject]@{
     Windows = 'Windows 11 Pro'; Islemci = 'AMD Ryzen 5 5500U'; Dizustu = $true
     RamGB = 32; DiskTuru = 'SSD'; BosGB = 36
@@ -27,7 +31,8 @@ $Tanim = Get-Tanimlar $Sistem
 $Uygulamalar = @(Read-Json 'ayarlar\uygulamalar.json')
 $Kaldirilacaklar = @(Read-Json 'ayarlar\kaldirilacaklar.json')
 . New-InstallerView
-$form.Text = 'Win11 Kit   |   Önizleme   |   Örnek veriler'
+if (!$form.ShowIcon -or !$form.Icon -or !$form.Text.StartsWith('Pruva')) { throw 'Missing Pruva branding' }
+$form.Text = 'Pruva   |   Önizleme   |   Örnek veriler'
 function Show-Sample {
     Show-UiProgress
     Set-UiProgress 58
@@ -103,7 +108,9 @@ try {
     Show-UiResult @{ Bitti = $true; Iptal = $false; HataSayisi = 0; GeriYuklemeNoktasi = 'olusturuldu' }
     $previousSize = $form.Size
     $form.Size = $form.MinimumSize
-    if (!$btnLayoutFolder.Visible -or $btnLayoutFolder.Left -le $progressTitle.Right -or
+    if ($PruvaData) {
+        if ($btnLayoutFolder.Visible -or !$etiketDurum.Text.Contains('Pruva')) { throw 'Missing EXE layout guidance' }
+    } elseif (!$btnLayoutFolder.Visible -or $btnLayoutFolder.Left -le $progressTitle.Right -or
         $btnLayoutFolder.Right -ge $percent.Left) { throw 'Missing or obscured manual layout step' }
     Save-View 'InstallerLayoutResult'
     $form.Size = $previousSize
