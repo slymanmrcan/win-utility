@@ -83,8 +83,8 @@ The worker runs selected options in this order.
 
 ## Run order
 
-`Start-Isler` (UI) takes a snapshot of the selection, picks the log path and starts `$IsciKodu`
-in its own runspace. The worker then:
+`Start-Isler` (UI) takes the [reviewed selection](ui.md#selection-review), sets the log path
+and starts `$IsciKodu` in its own runspace. Omitted tabs arrive as empty arrays. The worker then:
 
 1. Loads `$Ortak` and builds the selected lists in definition order, not click order. Sets
    `$Sync.Toplam` to restore point (0 or 1) + removals + speed-ups + winget IDs + cleanup items.

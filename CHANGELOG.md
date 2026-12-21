@@ -5,6 +5,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Installer tabs keep independent selections. The desktop preset affects only app cards.
+  Filtered bulk actions preserve choices outside the results.
+- The primary review includes only the current tab. Reviewing all tabs requires a
+  separate action. Both paths list the exact choices before Start in the same window.
+
 ## [1.3.0] - 2026-12-21
 
 ### Added

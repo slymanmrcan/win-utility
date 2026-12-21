@@ -13,7 +13,7 @@
     runspace'te ($IsciKodu) yapılır, pencere donmasın diye. İkisi $Sync tablosu üzerinden konuşur.
 #>
 
-$Surum = '1.3.0'
+$Surum = '1.3.1'
 $ErrorActionPreference = 'Continue'
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
@@ -1089,11 +1089,12 @@ function Paint-UiButton($Button, $G) {
                 $ink = $colors.Blue
             }
             if ($Button.Focused) { $border = $colors.Text }
+            if (!$Button.Enabled) { $fill = $colors.Card; $border = $colors.Line; $ink = $colors.Muted }
             Fill-UiBox $g $border 0 0 ($w-1) ($h-1) 12
             Fill-UiBox $g $fill 1 1 ($w-3) ($h-3) 11
-            if ($Button -eq $btnBasla) {
-                Draw-UiText $g $Button.AccessibleName $yaziKalin $ink 0 0 ($w-20) $h HorizontalCenter
-                Draw-UiText $g ([char]0xE72A) $symbol $ink ($w-45) 0 24 $h HorizontalCenter
+            if ($Button -eq $btnReview) {
+                Draw-UiText $g $Button.AccessibleName $yaziKalin $ink 0 0 ($w-25) $h HorizontalCenter
+                Draw-UiText $g ([char]0xE72A) $symbol $ink ($w-36) 0 24 $h HorizontalCenter
             } else {
                 Draw-UiText $g $Button.AccessibleName $navFont $ink 2 0 ($w-4) $h HorizontalCenter
             }
@@ -1125,7 +1126,12 @@ function Update-UiCounts {
         $page.Nav.Invalidate()
         $total += $page.Count
     }
-    $summary.Text = "$total seçenek işaretli"
+    $btnReview.AccessibleName = "Bu sekmeyi incele ($($view.Active.Count))"
+    $btnReview.Enabled = $view.Active.Count -gt 0
+    $btnReview.Invalidate()
+    $btnReviewAll.AccessibleName = "Tüm sekmeleri incele ($total)"
+    $btnReviewAll.Enabled = $total -gt 0
+    $btnReviewAll.Invalidate()
     $view.LayoutSelected = $view.LayoutBoxes.Count -eq 2 -and $view.LayoutBoxes[0].Checked -and $view.LayoutBoxes[1].Checked
     if ($view.LayoutCard) { $view.LayoutCard.Invalidate() }
     $selected.AccessibleName = if ($view.OnlySelected) { "Tümünü göster" } else { "Seçilenler  ·  $($view.Active.Count)" }
@@ -1215,20 +1221,18 @@ function New-LayoutCard($List) {
     $List.Controls.Add($card)
     $List.SetFlowBreak($card, $true)
     $view.LayoutCard = $card
-    $view.OnlyLayout = New-UiButton $card 'Yalnızca düzen'
-    $view.AddLayout = New-UiButton $card 'Seçime ekle' primary
-    $tips.SetToolTip($view.OnlyLayout, 'Diğer tüm seçimleri temizler. Yalnızca Raycast ve YASB işaretlenir. Geri yükleme tercihin korunur.')
+    $view.OnlyLayout = New-UiButton $card 'Sadece bu ikisi'
+    $view.AddLayout = New-UiButton $card 'İkisini ekle' primary
+    $tips.SetToolTip($view.OnlyLayout, 'Bu sekmede sadece Raycast ve YASB seçili kalır.')
     $tips.SetToolTip($view.AddLayout, 'Diğer seçimlerini koruyarak Raycast ve YASB kutularını işaretler.')
     foreach ($button in $view.OnlyLayout,$view.AddLayout) {
         $button.Add_Click({
             $view.Busy = $true
             try {
-                if ($this -eq $view.OnlyLayout) {
-                    foreach ($page in $view.Pages) {
-                        foreach ($box in $page.Boxes) { $box.Checked = $false }
-                    }
+                foreach ($box in $view.Pages[0].Boxes) {
+                    if ($box -in $view.LayoutBoxes) { $box.Checked = $true }
+                    elseif ($this -eq $view.OnlyLayout) { $box.Checked = $false }
                 }
-                foreach ($box in $view.LayoutBoxes) { $box.Checked = $true }
             } finally { $view.Busy = $false; Update-UiCounts; Update-UiList }
         })
     }
@@ -1258,12 +1262,11 @@ function New-LayoutCard($List) {
         $title = if ($view.LayoutSelected) { 'Masaüstü düzeni seçildi' } else { 'Masaüstü düzeni' }
         Draw-UiText $g $title $appTitle $colors.Blue 83 10 $textWidth 26
         Draw-UiText $g 'Raycast + YASB  ·  Üst çubuk ve sol panel' $small $colors.Text 83 36 $textWidth 22
-        $hint = if ($PruvaData) { 'Kurulumdan sonra Pruva ana ekranından aç.' } else { 'Kurulumdan sonra Masaustu.bat ile aç.' }
-        Draw-UiText $g $hint $small $colors.Muted 83 58 $textWidth 22
+        Draw-UiText $g 'Diğer sekmelerdeki seçimler korunur.' $small $colors.Muted 83 58 $textWidth 22
     })
 }
 
-function New-Sekme($Title, $Icon, $Description, [object[]]$Items) {
+function New-Sekme($Key, $Title, $Icon, $Description, [object[]]$Items) {
     $list = [Windows.Forms.FlowLayoutPanel]::new()
     $list.Visible = $false
     $list.FlowDirection = 'LeftToRight'
@@ -1273,7 +1276,7 @@ function New-Sekme($Title, $Icon, $Description, [object[]]$Items) {
     Set-UiBounds $list 33 180 837 500 'Top,Bottom,Left,Right'
     $nav = New-UiButton $sidebar $Title nav
     Set-UiBounds $nav 11 (139 + 57*$view.Pages.Count) 219 49
-    $page = @{ Title = $Title; Icon = [char]$Icon; Description = $Description
+    $page = @{ Key = $Key; Title = $Title; Icon = [char]$Icon; Description = $Description
         List = $list; Nav = $nav; Count = 0; Boxes = @(); Tiles = ($view.Pages.Count -eq 0) }
     $view.Pages += $page
     $nav.Tag = $page
@@ -1330,13 +1333,95 @@ function Set-UiProgress([int]$Value) {
     $percent.Text = "$($track.Tag)%"
 }
 
+# Freeze the exact worker inputs when opening the review, even when a search hides rows.
+function New-UiSelection([switch]$AllPages) {
+    $selection = [pscustomobject]@{
+        Kur = @(); Kaldir = @(); Hiz = @(); Temiz = @()
+        GeriYukleme = $chkGeri.Checked; Log = $null
+    }
+    foreach ($page in $view.Pages) {
+        if (!$AllPages -and $page -ne $view.Active) { continue }
+        $key = $page.Key
+        $selection.$key = @(foreach ($box in $page.Boxes) {
+            if (!$box.Checked) { continue }
+            if ($key -in 'Kur','Kaldir') { $box.Tag } else { $box.Tag.ad }
+        })
+    }
+    return $selection
+}
+
+function Show-UiReview([switch]$AllPages) {
+    $selection = New-UiSelection -AllPages:$AllPages
+    $total = $selection.Kur.Count + $selection.Kaldir.Count + $selection.Hiz.Count + $selection.Temiz.Count
+    if (!$total) { return }
+    $reviewList.SuspendLayout()
+    try {
+        $reviewList.AutoScrollPosition = [Drawing.Point]::Empty
+        while ($reviewList.Controls.Count) { $reviewList.Controls[0].Dispose() }
+        foreach ($page in $view.Pages) {
+            $key = $page.Key
+            $items = $selection.$key
+            if (!$items.Count) { continue }
+            $label = New-UiLabel $reviewList "$($page.Title)   ·   $($items.Count)" $appTitle $colors.Blue
+            $label.Margin = [Windows.Forms.Padding]::new((21*$zoom),(18*$zoom),0,(8*$zoom))
+            $label.AutoSize = $true
+            foreach ($item in $items) {
+                $name = if ($item -is [string]) { $item } else { $item.ad }
+                $label = New-UiLabel $reviewList "•   $name" $yaziKalin $colors.Text
+                $label.Margin = [Windows.Forms.Padding]::new((23*$zoom),(4*$zoom),0,(5*$zoom))
+                $label.AutoSize = $true
+            }
+        }
+    } finally { $reviewList.ResumeLayout() }
+    $view.Pending = $selection
+    $view.LayoutInRun = $view.LayoutSelected -and $selection.Kur.Count -gt 0
+    $progressTitle.Text = if ($AllPages) { 'Tüm sekmeler' } else { 'İşlem özeti' }
+    $etiketDurum.Text = if ($AllPages) {
+        "$($selection.Kur.Count) kurulum   ·   $($selection.Kaldir.Count) kaldırma   ·   $($selection.Hiz.Count) ayar   ·   $($selection.Temiz.Count) bakım işlemi"
+    } else {
+        "Bu sekmede $total seçim var. Diğer sekmelerde işlem yapılmayacak."
+    }
+    $percent.Visible = $track.Visible = $kutuLog.Visible = $false
+    $reviewList.Visible = $true
+    # A second click on Review must not confirm the run at the same location.
+    $btnBasla.Enabled = $false
+    $sekmeler.Visible = $btnReview.Visible = $btnReviewAll.Visible = $btnKapat.Visible = $false
+    $panelIlerleme.Visible = $btnBasla.Visible = $btnBack.Visible = $true
+    $panelIlerleme.BringToFront()
+    $form.CancelButton = $btnBack
+    # Assigning CancelButton can set DialogResult.Cancel on a modal form.
+    $btnBack.DialogResult = 'None'
+    [void]$btnBack.Focus()
+    $reviewDelay.Start()
+}
+
+function Show-UiChoices {
+    $reviewDelay.Stop()
+    $view.Pending = $null
+    $view.LayoutInRun = $false
+    $btnBack.Visible = $btnBasla.Visible = $panelIlerleme.Visible = $false
+    $btnKapat.Left = $btnReviewAll.Left - [int](78*$zoom)
+    $sekmeler.Visible = $btnReview.Visible = $btnReviewAll.Visible = $btnKapat.Visible = $chkGeri.Visible = $true
+    $form.CancelButton = $btnKapat
+    [void]$view.Active.Nav.Focus()
+}
+
 function Show-UiProgress {
+    $kutuLog.Clear()
+    $reviewList.Visible = $false
+    $kutuLog.Visible = $true
+    $progressTitle.Text = 'İşlem günlüğü'
+    $etiketDurum.Text = 'Başlıyor...'
+    $percent.Visible = $track.Visible = $true
+    Set-UiProgress 0
     $sekmeler.Visible = $false
     $panelIlerleme.Visible = $true
     $panelIlerleme.BringToFront()
-    $btnBasla.Visible = $false
+    $btnBack.Visible = $btnBasla.Visible = $false
     $chkGeri.Visible = $false
-    $summary.Visible = $false
+    $btnKapat.Left = $btnYeniden.Left - [int](100*$zoom)
+    $btnKapat.Visible = $true
+    $form.CancelButton = $btnKapat
 }
 
 # Dot-source the view so WinForms callbacks share the main runspace variables.
@@ -1507,12 +1592,14 @@ function New-InstallerView {
     $clear = New-UiButton $content 'Hiçbiri'
     Set-UiBounds $clear 758 124 84 44 'Top,Right'
     foreach ($action in $recommended,$clear) {
-        $tips.SetToolTip($action, 'Bu bölümün tamamına uygulanır. Arama sonuçlarıyla sınırlı değildir.')
+        $tips.SetToolTip($action, 'Yalnızca bu sekmede gösterilen seçeneklere uygulanır.')
         $action.Add_Click({
             $reset = $this -eq $recommended
             $view.Busy = $true
             try {
-                foreach ($box in $view.Active.Boxes) { $box.Checked = $reset -and [bool]$box.Tag.secili }
+                foreach ($box in $view.Active.Boxes) {
+                    if ($box.Visible) { $box.Checked = $reset -and [bool]$box.Tag.secili }
+                }
             } finally { $view.Busy = $false; Update-UiCounts; Update-UiList }
         })
     }
@@ -1520,10 +1607,10 @@ function New-InstallerView {
     $empty.TextAlign = 'MiddleCenter'
     $empty.Visible = $false
     Set-UiBounds $empty 33 191 805 70 'Top,Left,Right'
-    $KutuKur = @(New-Sekme 'Uygulama kur' 0xE896 'WinGet ile kurulacak uygulamaları seç.' $Uygulamalar)
-    $KutuKaldir = @(New-Sekme 'Gereksizleri kaldır' 0xE74D 'Temel Windows uygulamaları korunur.' $Kaldirilacaklar)
-    $KutuHiz = @(New-Sekme 'Hızlandırma' 0xEC4A 'Bazı ayarlar yeniden başlatınca etkili olur.' $Tanim.Hizlandirma)
-    $KutuTemiz = @(New-Sekme 'Temizlik ve bakım' 0xE90F 'Seçtiğin işlemler listedeki sırayla uygulanır.' $Tanim.Temizlik)
+    $KutuKur = @(New-Sekme Kur 'Uygulama kur' 0xE896 'WinGet ile kurulacak uygulamaları seç.' $Uygulamalar)
+    $KutuKaldir = @(New-Sekme Kaldir 'Gereksizleri kaldır' 0xE74D 'Temel Windows uygulamaları korunur.' $Kaldirilacaklar)
+    $KutuHiz = @(New-Sekme Hiz 'Hızlandırma' 0xEC4A 'Bazı ayarlar yeniden başlatınca etkili olur.' $Tanim.Hizlandirma)
+    $KutuTemiz = @(New-Sekme Temiz 'Temizlik ve bakım' 0xE90F 'Seçtiğin işlemler listedeki sırayla uygulanır.' $Tanim.Temizlik)
     $content.Add_Resize({ Update-UiList })
 
     $panelIlerleme = [Windows.Forms.Panel]::new()
@@ -1564,6 +1651,20 @@ function New-InstallerView {
     $kutuLog.DetectUrls = $false
     $logPanel.Controls.Add($kutuLog)
     Set-UiBounds $kutuLog 16 10 1022 479 'Top,Bottom,Left,Right'
+    $reviewList = [Windows.Forms.FlowLayoutPanel]::new()
+    $reviewList.AccessibleName = 'Uygulanacak işlemler'
+    $reviewList.Visible = $false
+    $reviewList.Dock = 'Fill'
+    $reviewList.FlowDirection = 'TopDown'
+    $reviewList.WrapContents = $false
+    $reviewList.AutoScroll = $true
+    $reviewList.Add_Layout({
+        $limit = [Drawing.Size]::new([math]::Max(1,[int]($this.Width-52*$zoom-[Windows.Forms.SystemInformation]::VerticalScrollBarWidth)),0)
+        foreach ($label in $this.Controls) {
+            if ($label.MaximumSize -ne $limit) { $label.MaximumSize = $limit }
+        }
+    })
+    $logPanel.Controls.Add($reviewList)
 
     $alt = [Windows.Forms.Panel]::new()
     $alt.BackColor = $colors.Side
@@ -1578,14 +1679,29 @@ function New-InstallerView {
     $chkGeri.Checked = $true
     Set-UiBounds $chkGeri 16 19 280 50
     $tips.SetToolTip($chkGeri,$chkGeri.AccessibleName)
-    $summary = New-UiLabel $alt '' $yaziKalin $colors.Muted
-    $summary.TextAlign = 'MiddleRight'
-    Set-UiBounds $summary 613 21 190 46 'Top,Right'
+    $chkGeri.Add_CheckedChanged({
+        if ($view.Pending) { $view.Pending.GeriYukleme = $this.Checked }
+    })
     $btnKapat = New-UiButton $alt 'Kapat' quiet
     $btnKapat.DialogResult = 'Cancel'
-    Set-UiBounds $btnKapat 826 20 89 48 'Top,Right'
+    Set-UiBounds $btnKapat 587 20 70 48 'Top,Right'
+    $btnReviewAll = New-UiButton $alt 'Tüm sekmeleri incele'
+    Set-UiBounds $btnReviewAll 665 20 207 48 'Top,Right'
+    $btnReviewAll.Add_Click({ Show-UiReview -AllPages })
+    $btnReview = New-UiButton $alt 'Bu sekmeyi incele' primary
+    Set-UiBounds $btnReview 882 20 204 48 'Top,Right'
+    $btnReview.Add_Click({ Show-UiReview })
+    $btnBack = New-UiButton $alt 'Geri dön'
+    $btnBack.Visible = $false
+    Set-UiBounds $btnBack 784 20 130 48 'Top,Right'
+    $btnBack.Add_Click({ Show-UiChoices })
     $btnBasla = New-UiButton $alt 'Başlat' primary
+    $btnBasla.Visible = $false
     Set-UiBounds $btnBasla 928 20 156 48 'Top,Right'
+    $reviewDelay = [Windows.Forms.Timer]::new()
+    $reviewDelay.Interval = [Windows.Forms.SystemInformation]::DoubleClickTime
+    $reviewDelay.Add_Tick({ $this.Stop(); $btnBasla.Enabled = $true })
+    $form.Add_Disposed({ $reviewDelay.Dispose() })
     $btnYeniden = New-UiButton $alt 'Yeniden başlat' primary
     $btnYeniden.Visible = $false
     Set-UiBounds $btnYeniden 928 20 156 48 'Top,Right'
@@ -1609,6 +1725,7 @@ function New-InstallerView {
         foreach ($page in $view.Pages) {
             [void][W11Kit.WindowStyle]::SetWindowTheme($page.List.Handle, 'DarkMode_Explorer', [IntPtr]::Zero)
         }
+        [void][W11Kit.WindowStyle]::SetWindowTheme($reviewList.Handle, 'DarkMode_Explorer', [IntPtr]::Zero)
         [void][W11Kit.WindowStyle]::SetWindowTheme($kutuLog.Handle, 'DarkMode_Explorer', [IntPtr]::Zero)
         [void][W11Kit.WindowStyle]::SendMessage($search.Handle, 0x1501, [IntPtr]::Zero, 'Bu bölümde ara')
     } catch { Write-Verbose $_ }
@@ -1634,19 +1751,12 @@ function Add-LogSatiri([string]$Tur, [string]$Metin) {
     $kutuLog.ScrollToCaret()
 }
 
-function Start-Isler {
+function Start-Isler($Secim) {
     $kayitKlasoru = Join-Path $Kok 'kayitlar'
     try { New-Item -ItemType Directory -Path $kayitKlasoru -Force -ErrorAction Stop | Out-Null } catch { $kayitKlasoru = $env:TEMP }
     $script:LogDosyasi = Join-Path $kayitKlasoru ('win11kit_{0}.txt' -f (Get-Date -Format 'yyyyMMdd_HHmmss'))
 
-    $secim = [pscustomobject]@{
-        Kur         = @($KutuKur    | Where-Object { $_.Checked } | ForEach-Object { $_.Tag })
-        Kaldir      = @($KutuKaldir | Where-Object { $_.Checked } | ForEach-Object { $_.Tag })
-        Hiz         = @($KutuHiz    | Where-Object { $_.Checked } | ForEach-Object { $_.Tag.ad })
-        Temiz       = @($KutuTemiz  | Where-Object { $_.Checked } | ForEach-Object { $_.Tag.ad })
-        GeriYukleme = $chkGeri.Checked
-        Log         = $script:LogDosyasi
-    }
+    $Secim.Log = $script:LogDosyasi
 
     Show-UiProgress
     $script:Calisiyor = $true
@@ -1679,14 +1789,14 @@ function Start-Isler {
 
 function Show-UiResult($State) {
     $btnYeniden.Visible = $State.Bitti -and -not $State.Iptal
-    $btnLayoutFolder.Visible = !$PruvaData -and $btnYeniden.Visible -and $view.LayoutSelected -and
+    $btnLayoutFolder.Visible = !$PruvaData -and $btnYeniden.Visible -and $view.LayoutInRun -and
         (Test-Path -LiteralPath (Join-Path $Kok 'Masaustu.bat') -PathType Leaf)
     if (-not $State.Bitti) {
         $etiketDurum.Text = 'Beklenmeyen bir hata oldu. Kırmızı satırlara bak.'
     } elseif ($State.Iptal) {
         $etiketDurum.Text = 'Durduruldu. Seçilen işlemler başlatılmadı.'
     } elseif ($State.HataSayisi -eq 0) {
-        $etiketDurum.Text = if ($PruvaData -and $view.LayoutSelected) {
+        $etiketDurum.Text = if ($PruvaData -and $view.LayoutInRun) {
             'İşlemler tamamlandı. Yeniden başlattıktan sonra Pruva ana ekranında Masaüstü düzeni seçeneğini aç.'
         } else { 'İşlemler tamamlandı. Bilgisayarını yeniden başlatman önerilir.' }
     } else {
@@ -1751,21 +1861,9 @@ try {
 
     $btnBasla.Add_Click({
         try {
-            $n1 = @($KutuKur    | Where-Object { $_.Checked }).Count
-            $n2 = @($KutuKaldir | Where-Object { $_.Checked }).Count
-            $n3 = @($KutuHiz    | Where-Object { $_.Checked }).Count
-            $n4 = @($KutuTemiz  | Where-Object { $_.Checked }).Count
-            if (($n1 + $n2 + $n3 + $n4) -eq 0) { Show-Mesaj 'Hiçbir şey seçmedin.'; return }
-            $mesaj = "Kurulacak uygulama: $n1`nKaldırılacak: $n2`nHızlandırma ayarı: $n3`nTemizlik / bakım: $n4"
-            if ($view.LayoutSelected) {
-                $mesaj += "`n`nRaycast + YASB seçildi. "
-                if ($PruvaData) { $mesaj += 'Kurulumdan sonra Pruva ana ekranından Masaüstü düzeni seçeneğini aç.' }
-                else { $mesaj += 'Kurulumdan sonra üst çubuk ve sol panel için Masaustu.bat dosyasını aç.' }
+            if ($view.Pending -and $btnBasla.Visible -and $btnBasla.Enabled -and !$script:Calisiyor) {
+                Start-Isler $view.Pending
             }
-            $mesaj += "`n`nBaşlatılsın mı?"
-            $c = [System.Windows.Forms.MessageBox]::Show($form, $mesaj, 'Onay',
-                [System.Windows.Forms.MessageBoxButtons]::YesNo, [System.Windows.Forms.MessageBoxIcon]::Question)
-            if ($c -eq [System.Windows.Forms.DialogResult]::Yes) { Start-Isler }
         } catch {
             Show-Mesaj "Başlatılamadı: $($_.Exception.Message)" 'Error'
         }

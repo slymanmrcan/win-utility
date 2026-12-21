@@ -59,16 +59,19 @@ disk HDD ise SysMain kapatma işaretli gelir.
 1. `Pruva.exe` dosyasını Windows 11 x64 bilgisayara kopyala. Programları indirmek için internete bağlan.
 2. **Kurulum ve bakım** bölümünü açıp yönetici iznini onayla. ZIP sürümünde aynı ekrana
    `Baslat.bat` ile ulaşabilirsin.
-3. Sol menüden bölüm seç. Uygulama kartına veya işlem satırına tıklayarak seçim yap.
-   **Ctrl+F** ile o bölümde ad veya açıklama ara. **Seçilenler** yalnızca işaretlediklerini gösterir.
-   **Tümünü göster** ile filtreyi kaldırabilirsin. Arama ve bölüm değişiklikleri seçimlerini korur.
-   **Önerilenler** ve **Hiçbiri**, filtre açıkken de bölümün tamamına uygulanır.
-   Menüdeki sayılar her bölümde kaç seçenek işaretlediğini gösterir. Alttaki toplamı kontrol et,
-   **Başlat**'a bas ve onayla.
-4. Aynı pencerede ilerleme çubuğu ve yapılanların listesi akar: yeşil = tamam, sarı = uyarı,
-   kırmızı = olmadı. Bir seçeneğin tek bir adımı bile yapılamazsa o seçenek kırmızı görünür;
-   hemen üstündeki sarı satırlar hangi adım olduğunu ve nedenini yazar.
-5. Bitince **Yeniden başlat** düğmesine bas.
+3. Soldan bir sekme seç. Hazır gelen işaretleri kontrol et. Sıfırdan seçmek istersen
+   arama ve filtre kapalıyken **Hiçbiri**’ne bas.
+4. **Bu sekmeyi incele** ile yalnızca açık sekmede işaretli işlemleri gör.
+   Birden fazla sekmeyi birlikte çalıştırmak için **Tüm sekmeleri incele**’yi seç.
+5. Özetteki listeyi kontrol et. **Geri dön** veya **Esc** ile seçimlerini düzenleyebilirsin.
+   **Başlat** listedeki işlemleri uygular. Geri yükleme tercihi alttaki düğmede görünür.
+
+**Ctrl+F** ile ara. **Seçilenler** işaretli satırları gösterir. **Tümünü göster** bu filtreyi kaldırır.
+**Önerilenler** ve **Hiçbiri** yalnızca ekrandaki listeyi etkiler. Aramayla gizlenen işaretli
+satırlar özette görünür. Sekme değiştirince işaretlerin korunur.
+
+İşlem günlüğünde yeşil satırlar tamamlanan adımları, sarılar uyarıları, kırmızılar hataları
+gösterir. İşlem bitince açık dosyalarını kaydedip **Yeniden başlat**’ı seçebilirsin.
 
 Kaynağından emin değilsen dosyayı çalıştırma. ZIP sürümünde arkada siyah bir pencere
 açık kalırsa kapatma. Program onunla birlikte çalışıyor.
@@ -82,11 +85,11 @@ Kaynak kodu indirdiysen yalnızca görünümü denemek için proje klasöründe 
 
 ### Hazır masaüstü düzeni
 
-1. **Kurulum ve bakım** ekranında **Uygulama kur → Masaüstü düzeni**
-   altında **Yalnızca düzen**, tüm bölümlerdeki seçimleri temizleyip sadece **Raycast**
-   ve **YASB** kutularını işaretler. Geri yükleme tercihini korur. **Seçime ekle** ise
-   diğer işaretleri korur. İki uygulamayı ayrı ayrı da seçebilirsin.
-2. **Başlat** ile onaylayınca WinGet uygulamaları indirir. Raycast için Microsoft Store
+1. **Kurulum ve bakım → Uygulama kur → Masaüstü düzeni** altında **Sadece bu ikisi**’ne
+   bas. Bu sekmede yalnızca Raycast ve YASB işaretli kalır. Önceki uygulama seçimlerini
+   de tutmak için **İkisini ekle**’yi kullan. İki düğme de diğer sekmeleri olduğu gibi bırakır.
+2. **Bu sekmeyi incele**’ye bas. Liste doğruysa **Başlat**’ı seç.
+   WinGet, Raycast için Microsoft Store
    kaynağını, diğerleri için WinGet kataloğunu kullanır. Mağaza engelliyse Raycast
    kurulamayabilir. Bu durumda günlükte [mağaza bağlantısını](https://apps.microsoft.com/detail/9PFXXSHC64H3)
    bulabilirsin. Üçüncü taraf uygulamaların yükleyicileri pakete dahil değildir.

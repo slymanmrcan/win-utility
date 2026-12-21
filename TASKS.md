@@ -27,7 +27,7 @@ Shared task board. Rules for using it are in `AGENTS.md`.
 
 | ID | Description | Agent | Branch | Affected Modules | Status |
 |---|---|---|---|---|---|
-| — | No task awaiting review. | — | — | — | — |
+| CX-013 | [Independent installer tabs and selection review](docs/ui.md#selection-review). Reproduced the desktop preset clearing 15 removal choices on df09da0. The preset now affects apps only. Both review buttons pass a snapshot to `Start-Isler`, with empty arrays for excluded tabs and the same `$Secim` fields. [Worker order](docs/system.md#run-order), defaults and `$Sync` are unchanged. PowerShell 5.1 tests passed for both packaging formats, including one choice per tab, both scopes, filters, Back, Esc, double-click protection and the restore toggle. Interactive elevation, real installs, removals and system changes remain unverified. | Codex | `codex/independent-tabs` | installer UI, worker handoff | Ready for review |
 
 ## Completed
 
