@@ -25,7 +25,8 @@ and LocalAppData\Programs. No interpreter is bundled.
   the embedded copy on next apply. A launch exception restores the prior list.
 - The optional startup action creates **Pruva - Kısayollar.lnk** in the
   current user's Startup folder, targeting AutoHotkey with the quoted path
-  of `Pruva.ahk`. Clearing the option and applying removes only that matching
+  of `Pruva.ahk`. It uses [IShellLinkW](https://learn.microsoft.com/en-us/windows/win32/api/shobjidl_core/nn-shobjidl_core-ishelllinkw)
+  for Unicode paths. Clearing the option and applying removes only that matching
   link. The link can be disabled separately in Windows. Clearing the app
   list and applying replaces the running instance with one that exits.
   To uninstall, do this before removing the profile folder and the EXE.

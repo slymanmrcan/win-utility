@@ -1,10 +1,12 @@
 # Called by Test-Pruva.ps1. No real Startup folder, live shortcut process or keyboard input.
 param([Parameter(Mandatory=$true)][string]$Work)
 $ErrorActionPreference = 'Stop'
-$directory = Join-Path $Work 'Shortcut data'
-$startup = Join-Path $Work 'Fake Startup'
+# Use Turkish and CJK characters together to expose lossy ANSI conversions.
+$suffix = ' ' + [char]0x131 + [char]0x5feb
+$directory = Join-Path $Work ('Shortcut data' + $suffix)
+$startup = Join-Path $Work ('Fake Startup' + $suffix)
 [void][IO.Directory]::CreateDirectory($startup)
-$engine = Join-Path $Work 'Fake AutoHotkey64.exe'
+$engine = Join-Path $Work ('Fake AutoHotkey64' + $suffix + '.exe')
 [IO.File]::WriteAllText($engine, 'test')
 $commands = [Collections.Generic.List[Diagnostics.ProcessStartInfo]]::new()
 $record = [Action[Diagnostics.ProcessStartInfo]]{ param($command) $commands.Add($command) }
@@ -54,6 +56,9 @@ try {
     if (!$again.Startup -or $again.Apps.Count -ne 4 -or 'EpicGamesLauncherMigrate.exe' -notin $again.Apps) {
         throw 'Shortcut choice or startup link did not round-trip'
     }
+    $foreignFolder = Join-Path $Work 'Another profile'
+    Assert-Refused { [Pruva.ShortcutProfile]::new($foreignFolder,$startup,$engine,$record) }
+    if (!(Read-ShortcutSample).Startup) { throw 'Conflicting profile damaged the existing link' }
     $cmd = $commands[0]
     $script = Join-Path $directory 'Pruva.ahk'
     $list = Join-Path $directory 'apps.txt'

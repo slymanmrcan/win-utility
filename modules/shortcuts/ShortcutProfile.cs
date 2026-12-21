@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
+using System.Runtime.InteropServices.ComTypes;
 using System.Text;
 
 namespace Pruva
@@ -99,34 +100,62 @@ namespace Pruva
 
         private string Arguments { get { return "\"" + script + "\""; } }
 
+        // WScript.Shell can lose characters outside the system ANSI code page.
+        // Keep IShellLinkW methods in native vtable order, including unused slots.
+        [ComImport, Guid("00021401-0000-0000-C000-000000000046")]
+        private class ShellLink { }
+
+        [ComImport, Guid("000214F9-0000-0000-C000-000000000046"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+        private interface IShellLinkW
+        {
+            void GetPath([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder path, int size, IntPtr data, int flags);
+            void GetIDList(out IntPtr id);
+            void SetIDList(IntPtr id);
+            void GetDescription(IntPtr value, int size);
+            void SetDescription([MarshalAs(UnmanagedType.LPWStr)] string value);
+            void GetWorkingDirectory(IntPtr value, int size);
+            void SetWorkingDirectory([MarshalAs(UnmanagedType.LPWStr)] string value);
+            void GetArguments([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder arguments, int size);
+            void SetArguments([MarshalAs(UnmanagedType.LPWStr)] string value);
+            void GetHotkey(out short key);
+            void SetHotkey(short key);
+            void GetShowCmd(out int command);
+            void SetShowCmd(int command);
+            void GetIconLocation(IntPtr path, int size, out int index);
+            void SetIconLocation(IntPtr path, int index);
+            void SetRelativePath(IntPtr path, int flags);
+            void Resolve(IntPtr window, int flags);
+            void SetPath([MarshalAs(UnmanagedType.LPWStr)] string value);
+        }
+
         // Only manage the one link that points at this profile and its interpreter.
         private bool OwnLink(bool create = false)
         {
             if (!File.Exists(link) && !create) return false;
-            if (File.Exists(link)) CheckPath(link);
-            dynamic shell = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell", true));
-            dynamic shortcut = null;
+            var shortcut = (IShellLinkW)new ShellLink();
+            var file = (IPersistFile)shortcut;
             try
             {
-                shortcut = shell.CreateShortcut(link);
                 if (create && !File.Exists(link))
                 {
-                    shortcut.TargetPath = engine;
-                    shortcut.Arguments = Arguments;
-                    shortcut.WorkingDirectory = folder;
-                    shortcut.Description = "Pruva | Win+C, V, X, A";
-                    shortcut.Save();
+                    shortcut.SetPath(engine);
+                    shortcut.SetArguments(Arguments);
+                    shortcut.SetWorkingDirectory(folder);
+                    shortcut.SetDescription("Pruva | Win+C, V, X, A");
+                    file.Save(link, true);
                 }
-                if (!String.Equals((string)shortcut.TargetPath, engine, StringComparison.OrdinalIgnoreCase) ||
-                    !String.Equals((string)shortcut.Arguments, Arguments, StringComparison.OrdinalIgnoreCase))
+                CheckPath(link);
+                file.Load(link, 0);
+                var target = new StringBuilder(1024);
+                var args = new StringBuilder(32768);
+                shortcut.GetPath(target, target.Capacity, IntPtr.Zero, 0);
+                shortcut.GetArguments(args, args.Capacity);
+                if (!String.Equals(target.ToString(), engine, StringComparison.OrdinalIgnoreCase) ||
+                    !String.Equals(args.ToString(), Arguments, StringComparison.OrdinalIgnoreCase))
                     throw new IOException("Aynı adlı başlangıç bağlantısı farklı bir hedefe ait. Dosya korunuyor.\n" + link);
                 return true;
             }
-            finally
-            {
-                if (shortcut != null) Marshal.ReleaseComObject(shortcut);
-                Marshal.ReleaseComObject(shell);
-            }
+            finally { Marshal.ReleaseComObject(shortcut); }
         }
 
         private static void Start(ProcessStartInfo command)

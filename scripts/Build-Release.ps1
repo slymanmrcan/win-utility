@@ -133,7 +133,7 @@ function New-PruvaExecutable([string]$Tag) {
         '/win32icon:modules\pruva\Pruva.ico', '/resource:modules\pruva\Pruva.ico,Pruva.ico',
         "/resource:$zip,Pruva.zip", "/r:$engine",
         '/r:System.dll,System.Core.dll,System.Drawing.dll,System.Windows.Forms.dll,System.IO.Compression.dll',
-        '/r:Microsoft.CSharp.dll', '/resource:modules\shortcuts\Pruva.ahk,Pruva.ahk',
+        '/resource:modules\shortcuts\Pruva.ahk,Pruva.ahk',
         'modules\shortcuts\ShortcutForm.cs', 'modules\shortcuts\ShortcutProfile.cs',
         'modules\pruva\Program.cs', 'modules\pruva\Home.cs', 'tmp\PruvaVersion.cs'
     )
