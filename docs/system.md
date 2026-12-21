@@ -325,11 +325,10 @@ These checks passed on Windows before the public release and run again in CI.
 - `powershell -NoProfile -File tests\Test-InstallerUI.ps1` still passes (it parses the edited
   installer).
 
-Not run yet (CL-014). `scripts\Build-Release.ps1` and CI now include the first check.
-
-- `powershell -NoProfile -File tests\Test-FailureReporting.ps1` runs, refuses nothing and
-  reports 23 passed.
-- The three checks above still pass on the KI-007 commit.
+`scripts\Build-Release.ps1` and CI also run
+`powershell -NoProfile -File tests\Test-FailureReporting.ps1`. On the KI-007 commit (651e8f5,
+CI run 50706651286) it refused nothing and reported 23 passed, and the three checks above still
+passed.
 
 They need a real run and the user's explicit approval:
 
