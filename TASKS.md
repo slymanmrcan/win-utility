@@ -27,7 +27,7 @@ Shared task board. Rules for using it are in `AGENTS.md`.
 
 | ID | Description | Agent | Branch | Affected Modules | Status |
 |---|---|---|---|---|---|
-| — | No task awaiting review. | — | — | — | — |
+| CX-016 | [Araçları yönet](docs/ui.md#desktop-tools) adds six tool rows, confirmed exit and sign-in actions, [independent panel recovery](modules/desktop-tools/README.md#independent-panel-and-recovery) and Windows Settings handoffs. No installer options, worker fields or panel behavior changed. On f64a3ea Windows PowerShell 5.1 packaging, UI, mock, backup and panel checks passed. Read-only local checks found the independent panel, its startup link and the YASB Run entry. Live exit, startup changes, sign-in, recovery and uninstallation remain unverified. | Codex | `codex/desktop-controls` | Pruva, desktop-tools, shortcuts, build | Ready for review |
 
 ## Completed
 
