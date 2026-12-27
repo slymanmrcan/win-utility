@@ -1,6 +1,6 @@
 # Pruva UI
 
-The [single-file launcher](../modules/pruva/README.md) has five keyboard-accessible
+The [single-file launcher](../modules/pruva/README.md) has six keyboard-accessible
 actions. Only setup opens the elevated installer. Both delivery formats use the same
 WinForms view. The native host supplies its icon and catalogs in `$PruvaData`.
 
@@ -8,6 +8,16 @@ Codex maintains the installer screens and the standalone desktop panel. The two 
 different jobs. A person preparing a PC needs to see what will change and how to recover.
 A person using the PC every day needs quick access to windows without losing screen space
 or interrupting a game.
+
+## Desktop tools
+
+CX-016 opens [Araçları yönet](../modules/desktop-tools/README.md) from the home
+window. Selecting a row shows running status, sign-in options and removal scope.
+Closing and disabling are separate decisions. Direct actions default to No and
+recheck their target. After sending an exit request the view checks the session
+again. External actions identify where to finish and offer manual refresh.
+The portable panel has separate backup and recovery instructions. There is no
+installer selection, worker event or elevation involved.
 
 ## Shortcuts
 

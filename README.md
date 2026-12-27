@@ -16,12 +16,13 @@
   · <a href="#kullanım">Kurulum</a>
   · <a href="#kısayollar">Kısayollar</a>
   · <a href="#masaüstü-panelleri">Paneller</a>
+  · <a href="#araçları-yönet">Araçları yönet</a>
   · <a href="#geri-alma">Geri alma</a>
   · <a href="https://github.com/slymanmrcan/win-utility/issues/new/choose">Geri bildirim</a>
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/pruva.png" width="506" alt="Pruva ana ekranında kurulum, masaüstü düzeni, sol panel, ekran parlaklığı ve kısayollar">
+  <img src="docs/screenshots/pruva.png" width="506" alt="Pruva ana ekranında kurulum, paneller, kısayollar ve Araçları yönet">
 </p>
 
 ## İndir
@@ -81,6 +82,29 @@ Kaynak kodu indirdiysen yalnızca görünümü denemek için proje klasöründe 
 `powershell.exe -NoProfile -STA -File .\tests\Test-InstallerUI.ps1 -Show` komutunu çalıştır.
 **Önizleme** başlıklı pencerede cihaz bilgileri örnektir. **Başlat** örnek günlük gösterir,
 **Geri dön** seçimlere döner. Kurulum, kaldırma ve yeniden başlatma işlemleri çalışmaz.
+
+## Araçları yönet
+
+Yeni EXE'de **Araçları yönet** bölümünden sol paneli, YASB'yi, Raycast'i, Monitör Paneli'ni,
+AutoHotkey'i ve Windhawk'ı ayrı ayrı kontrol edebilirsin. **Kapalı** bu oturumdaki durumu
+gösterir. **Bulunamadı** yazıyorsa uygulama özel bir konuma kurulmuş olabilir.
+Başka bir pencerede işlem yaptıktan sonra **Yenile**'ye bas. Listede olmayan programları
+kaldırmak için sağ üstten **Yüklü uygulamalar**'ı aç.
+
+- **Kapat** sol panel, YASB ve Windhawk'a çıkış isteği gönderir. Diğer araçlar için
+  kendi menülerinden nasıl çıkacağını gösterir. AutoHotkey'de yalnızca istediğin betiği kapat.
+- **Devre dışı bırak** bağımsız Win11 Kit sol panelinin başlangıç kısayolunu yedekler.
+  YASB'nin standart başlangıç kaydı varsa kendi komutuyla otomatik açılmasını kapatır.
+  Raycast için **Settings → General → Open at Login** seçimini kaldır.
+- **Kaldır…** ayrı kurulan uygulamalar için Windows'ta **Yüklü uygulamalar**'ı açar.
+  Uygulamayı bulup **… → Kaldır** ile onayla. Pruva'yı silmek bu uygulamaları kaldırmaz.
+
+Eski **Win11 Kit sol panelini** kaldırmak için önce paneli kapat ve varsa başlangıç kısayolunu
+devre dışı bırak. **Kaldır…** yalnızca bağımsız panelin çalıştırılabilir dosyasını yedeğe taşır.
+Sabitlenen simgeler, ayarlar ve Pruva'nın içindeki panel korunur. **Yedekler** ile dosyalara
+ulaşabilirsin. Geri almak için `.bak` uzantısını çıkarıp `DesktopPanel.exe` dosyasını
+`%LOCALAPPDATA%\Programs\Win11Kit\DesktopPanel\bin` klasörüne geri koy.
+Otomatik açılmasını da istiyorsan kısayolu aynı şekilde `shell:startup` klasörüne geri taşı.
 
 ## Kısayollar
 

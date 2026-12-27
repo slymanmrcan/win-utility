@@ -166,6 +166,12 @@ namespace Pruva
             }
             if (Elevated) throw new InvalidOperationException("Bu araç için Pruva'yı yönetici izni olmadan aç.");
             var root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Pruva");
+            if (tool == "manage")
+            {
+                using (var form = new ToolsForm(DesktopTools.Open()))
+                    form.ShowDialog(Form.ActiveForm);
+                return;
+            }
             if (tool == "shortcuts")
             {
                 using (var form = new ShortcutForm(ShortcutProfile.Open(root)))

@@ -135,6 +135,7 @@ function New-PruvaExecutable([string]$Tag) {
         '/r:System.dll,System.Core.dll,System.Drawing.dll,System.Windows.Forms.dll,System.IO.Compression.dll',
         '/resource:modules\shortcuts\Pruva.ahk,Pruva.ahk',
         'modules\shortcuts\ShortcutForm.cs', 'modules\shortcuts\ShortcutProfile.cs',
+        'modules\desktop-tools\DesktopTools.cs', 'modules\desktop-tools\ToolsForm.cs',
         'modules\pruva\Program.cs', 'modules\pruva\Home.cs', 'tmp\PruvaVersion.cs'
     )
     Invoke-CheckedProgram 'powershell.exe' @('-NoProfile', '-NonInteractive', '-STA', '-ExecutionPolicy', 'Bypass',

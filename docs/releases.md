@@ -22,6 +22,9 @@ writes the SHA-256 file. The handover note stays in Git and is excluded from arc
 The build compiles [Pruva.exe](../modules/pruva/README.md) with the verified ZIP,
 multi-size icon and [shortcut script](../modules/shortcuts/README.md) as resources.
 The EXE test simulates profile launches and uses a temporary folder for login links.
+It also tests the [desktop tools](../modules/desktop-tools/README.md) with fake
+processes, a private panel copy and recorded commands. Inspect `tmp/PruvaTools0.png`
+through `tmp/PruvaTools2.png` for sample desktop controls.
 Its version comes from `$Surum`. The EXE test reads a copy
 in isolation, exercises the embedded view with sample data and uses temporary panel files.
 The executables are unsigned. Check each download against the SHA-256 file from the same build.

@@ -128,19 +128,23 @@ namespace Pruva
             void SetPath([MarshalAs(UnmanagedType.LPWStr)] string value);
         }
 
-        // Only manage the one link that points at this profile and its interpreter.
-        private bool OwnLink(bool create = false)
+        internal static bool MatchesLink(string link, string engine, string arguments)
         {
-            if (!File.Exists(link) && !create) return false;
+            return CheckLink(link, engine, arguments, null);
+        }
+
+        private static bool CheckLink(string link, string engine, string arguments, string createIn)
+        {
+            if (!File.Exists(link) && createIn == null) return false;
             var shortcut = (IShellLinkW)new ShellLink();
             var file = (IPersistFile)shortcut;
             try
             {
-                if (create && !File.Exists(link))
+                if (createIn != null && !File.Exists(link))
                 {
                     shortcut.SetPath(engine);
-                    shortcut.SetArguments(Arguments);
-                    shortcut.SetWorkingDirectory(folder);
+                    shortcut.SetArguments(arguments);
+                    shortcut.SetWorkingDirectory(createIn);
                     shortcut.SetDescription("Pruva | Win+C, V, X, A");
                     file.Save(link, true);
                 }
@@ -150,12 +154,19 @@ namespace Pruva
                 var args = new StringBuilder(32768);
                 shortcut.GetPath(target, target.Capacity, IntPtr.Zero, 0);
                 shortcut.GetArguments(args, args.Capacity);
-                if (!String.Equals(target.ToString(), engine, StringComparison.OrdinalIgnoreCase) ||
-                    !String.Equals(args.ToString(), Arguments, StringComparison.OrdinalIgnoreCase))
-                    throw new IOException("Aynı adlı başlangıç bağlantısı farklı bir hedefe ait. Dosya korunuyor.\n" + link);
-                return true;
+                return String.Equals(target.ToString(), engine, StringComparison.OrdinalIgnoreCase) &&
+                    String.Equals(args.ToString(), arguments, StringComparison.OrdinalIgnoreCase);
             }
             finally { Marshal.ReleaseComObject(shortcut); }
+        }
+
+        // Only manage the one link that points at this profile and its interpreter.
+        private bool OwnLink(bool create = false)
+        {
+            if (!create && !File.Exists(link)) return false;
+            if (!CheckLink(link, engine, Arguments, create ? folder : null))
+                throw new IOException("Aynı adlı başlangıç bağlantısı farklı bir hedefe ait. Dosya korunuyor.\n" + link);
+            return true;
         }
 
         private static void Start(ProcessStartInfo command)

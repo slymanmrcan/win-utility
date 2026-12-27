@@ -59,13 +59,14 @@ try {
         $bottom = $button.Bottom
         $button.PerformClick()
     }
-    if (($clicks -join ',') -ne 'setup,layout,dock,monitor,shortcuts') { throw 'Home actions are not distinct' }
+    if (($clicks -join ',') -ne 'setup,layout,dock,monitor,shortcuts,manage') { throw 'Home actions are not distinct' }
 } finally { $launcher.Dispose() }
-Write-Output 'PASS off-screen home, accessible labels and five simulated actions'
+Write-Output 'PASS off-screen home, accessible labels and six simulated actions'
 
 $cache = Join-Path $work 'Panel files'
 try {
     & (Join-Path $PSScriptRoot 'Test-Shortcuts.ps1') -Work $work
+    & (Join-Path $PSScriptRoot 'Test-DesktopTools.ps1') -Work $work
     $folder = [Pruva.Package]::PreparePanels($cache)
     $entries = @(Get-ChildItem -LiteralPath $folder -Recurse -File)
     if ($entries.Count -ne 6) { throw 'Unexpected cache files' }

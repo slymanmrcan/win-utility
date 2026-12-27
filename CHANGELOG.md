@@ -5,6 +5,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- The Pruva EXE now has an **Araçları yönet** screen for six desktop tools.
+  It separates exit, sign-in and removal actions, backs up the independent
+  Win11 Kit panel and opens Windows Settings for third-party removal.
+
 ## [1.4.0] - 2026-12-21
 
 ### Added
